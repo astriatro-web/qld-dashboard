@@ -2977,12 +2977,31 @@ function tqCapState(){
 }
 function pfPrincipal(){
   const man = d2num(S.pfPrin);
-  if(man > 0) return { v: man, est: false };
+  if(man > 0) return { v: man, est: false, how: "직접 입력" };
+  // ① 평단이 입력돼 있으면: 보유 수량 × 평단 (+ 금 적립액 + 예비금 현금) = 실제 들어간 돈에 가장 가까움
+  try {
+    const P = rbPlan(), fx = (typeof MD !== "undefined" && MD && MD.usdkrw) || 0, cash = Math.max(0, d2num(S.pfResCash) || 0);
+    let c = 0, ok = true, any = false; const parts = [];
+    P.A.forEach(a => {
+      if(a.manual){ if(a.v > 0){ c += a.v; parts.push(`${a.nm} ${eokFmt(a.v)}`); } return; }
+      if(!(a.sh > 0)) return; any = true;
+      if(a.k === "gold"){
+        const manualG = S.rbGoldG != null && S.rbGoldG !== "";
+        const g = manualG ? a.v : (S.goldLog || []).reduce((s2, r) => s2 + r.krw, 0);
+        c += g; parts.push(`금 ${eokFmt(g)}${manualG ? "(평가액으로 대신)" : "(적립 기록)"}`); return;
+      }
+      if(a.avg > 0 && fx){ const v = a.sh * a.avg * fx; c += v; parts.push(`${a.nm} ${a.sh}주×$${a.avg} ${eokFmt(v)}`); }
+      else ok = false;
+    });
+    if(any && ok && c > 0){ if(cash > 0) parts.push(`예비금 현금 ${eokFmt(cash)}`); return { v: c + cash, est: true, how: "매입가", parts }; }
+  } catch(e){}
   if(!S.pfStart || !/^\d{4}-\d{2}-\d{2}$/.test(S.pfStart)) return { v: 0, est: true };
   const days = usTradingDays(S.pfStart, usYmd());   // QLD 매일 매수 = 미국장 거래일
   const st = new Date(S.pfStart + "T00:00:00"), now = new Date();
   const months = Math.max(0, (now.getFullYear() - st.getFullYear()) * 12 + now.getMonth() - st.getMonth() + 1);
-  return { v: days * (d2num(S.dailyBuy) || 0) + months * (d2num(S.pfResM) || 0), est: true, days, months };
+  const dB = d2num(S.dailyBuy) || 0, rM = d2num(S.pfResM) || 0;
+  return { v: days * dB + months * rM, est: true, days, months, how: "기간",
+           parts: [`미국 거래일 ${days}일 × 하루 ${eokFmt(dB)}`, `${months}개월 × 월 예비금 ${eokFmt(rM)}`] };
 }
 // ══ 📅 매주 월요일 점검: 금 매수 + QLD·TQQQ·SCHD 수량 입력 (TQQQ 상한 판단용) ══
 function wkMonday(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return goldYmd(d); }
@@ -3028,9 +3047,16 @@ function renderPf(){
     ${noHold ? `<div style="font-size:11.5px;color:var(--text2);background:var(--bg3);border-radius:9px;padding:9px 11px;line-height:1.6;">월요일 점검(또는 아래 🔄 리밸런싱 카드)에 QLD·TQQQ·SCHD 보유 수량을 입력하면 평가액과 TQQQ 비중이 계산됩니다. (금은 적립 기록에서 자동)</div>` : `
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
       <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">평가액</div><b style="font-size:14px;">${eokFmt(tot)}</b></div>
-      <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금${pr.est && pr.v > 0 ? " (추정)" : ""}</div><b style="font-size:14px;">${pr.v > 0 ? eokFmt(pr.v) : "—"}</b></div>
+      <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금${pr.v > 0 ? (pr.how === "매입가" ? " (매입가)" : pr.est ? " (추정)" : "") : ""}</div><b style="font-size:14px;">${pr.v > 0 ? eokFmt(pr.v) : "—"}</b></div>
       <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금 대비</div><b style="font-size:14px;color:${pl == null ? "var(--text1)" : pl >= 0 ? "#16a34a" : "#dc2626"};">${pl == null ? "—" : (pl >= 0 ? "+" : "") + (pl * 100).toFixed(1) + "%"}</b></div>
     </div>
+    <details style="margin-top:6px;"><summary style="font-size:10.5px;color:var(--text3);cursor:pointer;">계산 내역 보기</summary>
+      <div style="font-size:11px;color:var(--text2);line-height:1.7;margin-top:5px;background:var(--bg3);border-radius:8px;padding:7px 9px;">
+        <b>평가액</b> = ${C.P.A.filter(x => x.v > 0).map(x => `${x.nm} ${eokFmt(x.v)}`).join(" + ")}${C.cash > 0 ? ` + 예비금 현금 ${eokFmt(C.cash)}` : ""}<br>
+        <b>원금</b> (${pr.how === "매입가" ? "보유 수량 × 평단, 환율은 현재 기준" : pr.how === "기간" ? "시작일부터 기간으로 추정" : "직접 입력"}) = ${(pr.parts || [eokFmt(pr.v)]).join(" + ")}
+        ${pr.how === "기간" ? `<br><span style="color:#b45309;">⚠️ 기간 추정은 시작일 전에 갖고 있던 주식·금, 웅덩이 TQQQ 추가분을 모릅니다. 리밸런싱 카드에 <b>평단</b>을 넣으면 매입가 기준으로 자동 전환돼요.</span>` : ""}
+      </div>
+    </details>
     <div style="margin-top:10px;">
       <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text3);font-weight:700;">TQQQ 비중 (평가액 기준)</span><b style="color:${over ? "#dc2626" : "var(--purple)"};">${sharePct.toFixed(1)}%${C.on ? ` / 상한 ${capPct}%` : ""}</b></div>
       <div style="position:relative;height:8px;background:var(--border);border-radius:5px;margin-top:5px;overflow:hidden;">

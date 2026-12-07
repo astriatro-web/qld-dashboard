@@ -2975,33 +2975,9 @@ function tqCapState(){
   const known = !!(tq && tq.sh > 0 && tq.uPx > 0) || (tq && tq.sh === 0 && tot > 0);
   return { on, cap, known, share: tot > 0 ? tqV / tot : 0, tqV, tot, cash, P, grace, graceEnd };
 }
-function pfPrincipal(){
+function pfPrincipal(){   // 원금은 자동 추정하지 않음 — 토스 앱의 '원금'을 직접 입력
   const man = d2num(S.pfPrin);
-  if(man > 0) return { v: man, est: false, how: "직접 입력" };
-  // ① 평단이 입력돼 있으면: 보유 수량 × 평단 (+ 금 적립액 + 예비금 현금) = 실제 들어간 돈에 가장 가까움
-  try {
-    const P = rbPlan(), fx = (typeof MD !== "undefined" && MD && MD.usdkrw) || 0, cash = Math.max(0, d2num(S.pfResCash) || 0);
-    let c = 0, ok = true, any = false; const parts = [];
-    P.A.forEach(a => {
-      if(a.manual){ if(a.v > 0){ c += a.v; parts.push(`${a.nm} ${eokFmt(a.v)}`); } return; }
-      if(!(a.sh > 0)) return; any = true;
-      if(a.k === "gold"){
-        const manualG = S.rbGoldG != null && S.rbGoldG !== "";
-        const g = manualG ? a.v : (S.goldLog || []).reduce((s2, r) => s2 + r.krw, 0);
-        c += g; parts.push(`금 ${eokFmt(g)}${manualG ? "(평가액으로 대신)" : "(적립 기록)"}`); return;
-      }
-      if(a.avg > 0 && fx){ const v = a.sh * a.avg * fx; c += v; parts.push(`${a.nm} ${a.sh}주×$${a.avg} ${eokFmt(v)}`); }
-      else ok = false;
-    });
-    if(any && ok && c > 0){ if(cash > 0) parts.push(`예비금 현금 ${eokFmt(cash)}`); return { v: c + cash, est: true, how: "매입가", parts }; }
-  } catch(e){}
-  if(!S.pfStart || !/^\d{4}-\d{2}-\d{2}$/.test(S.pfStart)) return { v: 0, est: true };
-  const days = usTradingDays(S.pfStart, usYmd());   // QLD 매일 매수 = 미국장 거래일
-  const st = new Date(S.pfStart + "T00:00:00"), now = new Date();
-  const months = Math.max(0, (now.getFullYear() - st.getFullYear()) * 12 + now.getMonth() - st.getMonth() + 1);
-  const dB = d2num(S.dailyBuy) || 0, rM = d2num(S.pfResM) || 0;
-  return { v: days * dB + months * rM, est: true, days, months, how: "기간",
-           parts: [`미국 거래일 ${days}일 × 하루 ${eokFmt(dB)}`, `${months}개월 × 월 예비금 ${eokFmt(rM)}`] };
+  return man > 0 ? { v: man, est: false, how: "직접 입력" } : { v: 0, est: false, how: "" };
 }
 // ══ 📅 매주 월요일 점검: 금 매수 + QLD·TQQQ·SCHD 수량 입력 (TQQQ 상한 판단용) ══
 function wkMonday(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return goldYmd(d); }
@@ -3027,6 +3003,7 @@ function wkHtml(inp){
     <div style="font-size:11.5px;color:var(--text2);margin-top:6px;line-height:1.6;">① 금: ${g == null ? "금 적립 카드에서 시작일을 설정하면 계산됩니다" : g.g >= 1 ? `<b style="color:#b45309;">${g.g}g 매수</b> (≈ ${d2fmt(g.g * g.p)}) → 사고 나서 아래 🥇 카드 '샀어요'` : `이번 주는 없음 (1g까지 약 ${g.left}거래일)`}</div>
     <div style="font-size:11.5px;color:var(--text2);margin-top:4px;">② 토스 앱 보고 보유 수량 입력${ago != null ? ` <span style="color:var(--text3);font-size:10.5px;">· 마지막 입력 ${ago === 0 ? "오늘" : ago + "일 전"}</span>` : ""}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:5px;">${q("QLD","rbQldSh")}${q("TQQQ","rbTqSh")}${q("SCHD","rbSchdSh")}</div>
+    <label style="display:block;margin-top:6px;font-size:10.5px;color:var(--text3);font-weight:700;">토스 앱 원금 (원)<input type="text" inputmode="numeric" value="${S.pfPrin ? d2fmt(d2num(S.pfPrin)).replace(/[^0-9,]/g,"") : ""}" placeholder="예: 7,690,000" onchange="pfSet('pfPrin',d2num(this.value))" style="${inp}"></label>
     <button type="button" onclick="wkDone()" style="width:100%;margin-top:8px;border:none;background:var(--blue);color:#fff;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✅ 이번 주 점검 완료</button>
   </div>`;
 }
@@ -3047,14 +3024,13 @@ function renderPf(){
     ${noHold ? `<div style="font-size:11.5px;color:var(--text2);background:var(--bg3);border-radius:9px;padding:9px 11px;line-height:1.6;">월요일 점검(또는 아래 🔄 리밸런싱 카드)에 QLD·TQQQ·SCHD 보유 수량을 입력하면 평가액과 TQQQ 비중이 계산됩니다. (금은 적립 기록에서 자동)</div>` : `
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
       <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">평가액</div><b style="font-size:14px;">${eokFmt(tot)}</b></div>
-      <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금${pr.v > 0 ? (pr.how === "매입가" ? " (매입가)" : pr.est ? " (추정)" : "") : ""}</div><b style="font-size:14px;">${pr.v > 0 ? eokFmt(pr.v) : "—"}</b></div>
+      <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금</div><b style="font-size:14px;">${pr.v > 0 ? eokFmt(pr.v) : `<span style="font-size:11px;color:var(--text3);font-weight:600;">입력 필요</span>`}</b></div>
       <div style="background:var(--bg3);border-radius:9px;padding:8px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금 대비</div><b style="font-size:14px;color:${pl == null ? "var(--text1)" : pl >= 0 ? "#16a34a" : "#dc2626"};">${pl == null ? "—" : (pl >= 0 ? "+" : "") + (pl * 100).toFixed(1) + "%"}</b></div>
     </div>
     <details style="margin-top:6px;"><summary style="font-size:10.5px;color:var(--text3);cursor:pointer;">계산 내역 보기</summary>
       <div style="font-size:11px;color:var(--text2);line-height:1.7;margin-top:5px;background:var(--bg3);border-radius:8px;padding:7px 9px;">
         <b>평가액</b> = ${C.P.A.filter(x => x.v > 0).map(x => `${x.nm} ${eokFmt(x.v)}`).join(" + ")}${C.cash > 0 ? ` + 예비금 현금 ${eokFmt(C.cash)}` : ""}<br>
-        <b>원금</b> (${pr.how === "매입가" ? "보유 수량 × 평단, 환율은 현재 기준" : pr.how === "기간" ? "시작일부터 기간으로 추정" : "직접 입력"}) = ${(pr.parts || [eokFmt(pr.v)]).join(" + ")}
-        ${pr.how === "기간" ? `<br><span style="color:#b45309;">⚠️ 기간 추정은 시작일 전에 갖고 있던 주식·금, 웅덩이 TQQQ 추가분을 모릅니다. 리밸런싱 카드에 <b>평단</b>을 넣으면 매입가 기준으로 자동 전환돼요.</span>` : ""}
+        <b>원금</b> = ${pr.v > 0 ? `${eokFmt(pr.v)} (직접 입력)` : "미입력 — 토스 앱의 원금을 넣으면 원금 대비가 계산돼요"}
       </div>
     </details>
     <div style="margin-top:10px;">
@@ -3073,12 +3049,11 @@ function renderPf(){
     <details style="margin-top:9px;" ${S.pfStart ? "" : "open"}><summary style="font-size:11px;color:var(--text3);cursor:pointer;font-weight:700;">원금 · 예비금 · 상한 설정</summary>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;font-size:10.5px;color:var(--text3);">
         <label>매수 시작일<input type="date" value="${S.pfStart || ""}" onchange="pfSet('pfStart',this.value)" style="${inp}"></label>
-        <label>월 예비금 (TQQQ용)<input type="text" inputmode="numeric" placeholder="예: 4,000,000" value="${S.pfResM ? d2fmt(d2num(S.pfResM)).replace(/[^0-9,]/g,"") : ""}" onchange="pfSet('pfResM',d2num(this.value))" style="${inp}"></label>
         <label>예비금 현금 잔액 (지금)<input type="text" inputmode="numeric" placeholder="비우면 0" value="${S.pfResCash ? d2fmt(d2num(S.pfResCash)).replace(/[^0-9,]/g,"") : ""}" onchange="pfSet('pfResCash',d2num(this.value))" style="${inp}"></label>
-        <label>원금 직접 입력 (선택)<input type="text" inputmode="numeric" placeholder="비우면 시작일로 추정" value="${S.pfPrin ? d2fmt(d2num(S.pfPrin)).replace(/[^0-9,]/g,"") : ""}" onchange="pfSet('pfPrin',d2num(this.value))" style="${inp}"></label>
+        <label>원금 (토스 앱 숫자 그대로)<input type="text" inputmode="numeric" placeholder="예: 7,690,000" value="${S.pfPrin ? d2fmt(d2num(S.pfPrin)).replace(/[^0-9,]/g,"") : ""}" onchange="pfSet('pfPrin',d2num(this.value))" style="${inp}"></label>
         <label>TQQQ 상한 %<select onchange="pfSet('tqCapPct',this.value)" style="${inp}">${[5,10,15,20].map(v => `<option value="${v}" ${v === capPct ? "selected" : ""}>${v}%${v === 10 ? " (권장)" : v === 5 ? " (방어 최우선)" : ""}</option>`).join("")}</select></label>
       </div>
-      <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.6;">원금 추정 = 시작일부터 거래일 × 일일 매수액 + 개월 수 × 월 예비금${pr.est && pr.v > 0 ? ` (거래일 ${pr.days}일 · ${pr.months}개월)` : ""}. 정확히 보려면 원금을 직접 입력하세요. 평가액 = 리밸런싱 카드 보유 수량 × 현재가 + 예비금 현금.</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.6;">원금은 자동으로 추정하지 않아요. 토스 앱의 원금을 직접 넣으세요(월요일 점검 때 같이 갱신). 평가액 = 보유 수량 × 현재가 + 예비금 현금. 매수 시작일은 TQQQ 상한 첫 1년 예외 계산에만 씁니다.</div>
     </details>`;
 }
 function rbTotal(){ const P = rbPlan(); return { vE: P.E, vG: P.A.find(a => a.k === "gold").v, tot: P.V }; }

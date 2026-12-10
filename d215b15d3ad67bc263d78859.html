@@ -1474,8 +1474,22 @@ function getRULES() {
         ["얼마 추가?","웅덩이날 TQQQ를 일일 QLD 금액의 0.5~1.0배 추가(설정값, 1.0=표준). 매수법은 '주수'가 아니라 '금액' 기준."],
         ["전체 웅덩이 · 깊이 안 가림","120선 아래면 전부 추가. 깊은 딥만 골라 넣으면 오히려 배수 하락(비효율). 깊이 비례·특정 깊이 필터는 백테스트상 손해였다."],
         ["배수","확정 1.0배 (2026-11 하향). 남는 예비금은 현금으로 계속 보유 → 적립기 현금 약 9%. 1.5배 대비 기대 배수 동일, 최악 낙폭은 거의 같음(낙폭 주범은 엔진 75% 자체). 최악을 확실히 줄이려면 0배+예비금 전부 현금(최악 −75→−47%, 기대 −30%). 참고(이전 근거): 40년 부트스트랩에서 금·SCHD 리밸런싱과 함께면 1.5~2배에서도 나쁜 경로(하위 10%)는 그대로, 중앙값만 오름. 2배 초과는 미검증. 웅덩이 날 추가로 들어가는 돈은 예비금에서 — 배수를 올릴수록 그 돈이 커진다."],
-        ["상한 10% (2026-11)","TQQQ 평가액이 전체 평가액(QLD+TQQQ+방어+예비금 현금)의 10%에 닿으면 웅덩이 날에도 TQQQ를 사지 않고 그 돈은 예비금 현금으로 둔다. 10% 아래로 내려가면(매수 누적·TQQQ 하락) 자동 재개. 이미 가진 TQQQ는 팔지 않고, 연 1회 리밸런싱은 그대로. 백테스트(세후): 최악 낙폭 실제 −74→−66%, 가상 −91→−80%, 가상 최악 배수 0.15→0.27배 · 대가는 중앙 −9~14%. 리밸 때 초과분을 덜어내는 방식은 효과 없음(최악 −73%), 5% 상한은 방어 최우선용(최악 −58%/−70%, 중앙 −16~21%)."],
+        ["긴 웅덩이 규칙 (2026-12)","웅덩이 1~58일은 상한 없이 1배, 58일째·120일째에 '이번 웅덩이 TQQQ를 계속 살지' 두 번 선택한다. 자세한 근거는 아래 '🧭 긴 웅덩이: 두 번의 선택' 블록."],
         ["120선은 과적합 아님","1986~2026 가상 데이터로 60·100·120·150·200일선을 비교하면 10년 적립 중앙 4.1~4.3배로 거의 같다(200선이 약간 안정). 특정 숫자를 운 좋게 고른 게 아니라 '강한 지수가 조정받을 때 레버리지를 싸게 담는다'는 메커니즘이 작동하는 것. 120선 유지."],
+      ]
+    },
+    { title:"🧭 긴 웅덩이: 두 번의 선택 (58일 · 120일)", color:"#7c2d12", bg:"#fff7ed",
+      items:[
+        ["한 줄 요약","웅덩이는 대부분 짧게 끝나지만, 가끔 몇 달~몇 년 간다. 그래서 TQQQ는 ① 1~58일 상한 없이 1배 → ② 58일째 선택 → ③ 120일째 선택. QLD 매일 매수는 어떤 경우에도 멈추지 않는다(멈추면 오히려 손해, 아래 참조)."],
+        ["① 1~58일: 마음껏","58일 = 1986~2026 큰·중간 웅덩이 평균 길이(57.8거래일). 이 안에서 끝나는 웅덩이가 대부분이라 TQQQ를 QLD와 1:1, 상한 없이 담는다. 첫 웅덩이에서 비중이 40%대로 올라가도 괜찮다."],
+        ["② 58일째 선택 (기본: 상한 20%로 계속)","[계속] TQQQ 비중이 전체의 20% 아래면 사고, 넘으면 쉰다 — 매일 사는 QLD·금·SCHD가 비중을 희석하거나 TQQQ가 더 빠지면 다시 켜져 '쌀수록 더 사는' 브레이크. [중단] 이번 웅덩이에서는 TQQQ 끝, 그 몫은 예비금 현금으로 쌓아 다음 웅덩이 실탄. 데이터: 58일을 넘긴 웅덩이 20개 중 1년 넘게 간 건 5%뿐, 이후 산 TQQQ는 웅덩이 끝+1년 중앙 +47%(손실 20%) → 대부분 '보통 웅덩이'라 계속이 유리."],
+        ["③ 120일째 선택 (기본: 중단)","120일(약 6개월)을 넘긴 웅덩이는 40년간 4번뿐이고 정확히 반반: 2000~01(311일·−75%)·2002(199일·−57%)는 회복 못 한 '녹는 하락', 2008~09(151일·−66%)·2022(147일·−39%)는 바닥에서 산 TQQQ가 최고 수익. 날짜만으로는 구분 불가(200일 넘어야 확실해지는데 그땐 늦음). 그래서 여기서 3배는 손을 떼는 게 '싼 보험'."],
+        ["백테스트 (1986~2026, 10년 적립+10년 보유, 세후)","58일→20% 계속: 중앙 6.69배 · 58일→20%, 120일→중단: 6.60배(하위10% 3.51→3.55, 최악 2.83→2.87) · 58일→바로 중단: 6.22배 · 처음부터 상한 20%: 6.65배 · 상한 없음: 6.66배. 계좌 최악 낙폭은 규칙과 무관하게 −73~−75%(낙폭은 QLD가 결정). 2000-03 시작 7.72 / 7.53 / 6.98배, 2007-10 시작 28.55 / 27.60 / 25.94배."],
+        ["웅덩이 내내 1배 vs 멈추기 (기대수익·하락)","같은 조건(10년 적립+10년, 세후, 1986~2026 20년 구간 81개 / 가상 400경로)에서 ▸ 웅덩이가 1년 넘어도 내내 1배(상한·중단 없음): 중앙 6.66배 · 하위10% 3.51 · 최악 2.83배 · 원금 대비 최악 −75% · 가상 중앙 12.16배 / 닷컴 2000-03 시작 7.65배(−74%) · 금융위기 2007-10 시작 30.63배(−61%). ▸ 기본값(58일→20% 계속, 120일→중단): 6.60 · 3.55 · 2.87 · −74% · 가상 11.34 / 7.53배(−74%) · 27.60배(−60%). ▸ 58일째 중단: 6.22 · 3.58 · 2.91 · −73% · 가상 11.21 / 6.98배(−74%) · 25.94배(−60%). ▸ 58일째 중단 + 그 돈을 끝까지 현금: 5.63 · 3.34 · 2.74 · −59% · 가상 10.40(가상 최악 0.10→0.21배). 해석: 내내 1배가 기대수익 최고(기본값 대비 +1%, 바로 중단 대비 +7%)지만 하락 방어는 사실상 같음(−75% vs −73~−74%) — 차이를 만드는 건 TQQQ 규칙이 아니라 계좌 전체 레버리지. 1년 넘는 웅덩이의 늦은 TQQQ는 2008~09처럼 최고 수익이 되기도, 2000~01처럼 −81%가 되기도 한다(200일 이후 매수분, 웅덩이 끝+1년)."],
+        ["중단한 돈을 계속 현금으로 두면","58일째 중단 + 그 돈을 끝까지 현금 보관하면 최악 낙폭 −75%→−59%, 가상 최악 0.10→0.21배로 방어는 확실하지만 중앙 −12~16%(현금 이자 미반영). 이건 TQQQ 타이밍 효과가 아니라 계좌 전체 레버리지를 낮춘 효과 — '녹는 게 제일 싫다'면 정당한 선택."],
+        ["QLD는 멈추지 않는다","긴 웅덩이에서 QLD까지 멈추고 현금 쌓았다가 120선 회복 때 넣으면: 중앙 6.69→6.15배, 닷컴 시작 7.72→7.03배로 모든 경우에 손해. 녹는 건 '이미 산 것'이지 '새로 사는 것'이 아니고, 긴 하락의 뒷부분이 가장 싼 가격이며, 회복 신호 땐 이미 바닥에서 20~40% 올라 있다."],
+        ["기각한 안","시간 감쇠(60일 0.5배·120일 0배): 긴 폭락 바닥을 놓쳐 2008 시작 30.6→27.2배. 반등(20일선 돌파 등)으로 배수 복귀: 베어마켓 랠리에 3배를 가장 비싸게 사게 됨 — 복귀는 오직 120선 위 마감."],
+        ["대시보드 동작","웅덩이 경과일은 차트에서 자동 계산(종가<120선 연속 거래일, 120선 위 마감 시 0). 계좌 현황 카드에 '웅덩이 n거래일째 · 다음 선택까지 D-n' 표시, 선택은 카드의 '원금 · 예비금 · 상한 설정'에서 바꾼다."]
       ]
     },
     { title:"🛡️ 리스크 관리", color:"#b45309", bg:"#fffbeb",
@@ -2209,7 +2223,8 @@ function dailyLoad(){
   if(S.investYears == null) S.investYears = 20;
   if(S.incomeGrowth == null)S.incomeGrowth= 3;
   if(S.tqqqMult == null)    S.tqqqMult    = 1.0;
-  if(S.tqCapPct == null) S.tqCapPct = 10;
+  if(S.tqCapPct == null) S.tqCapPct = 20;
+  if(!S.capMig20){ S.tqCapPct = 20; S.capMig20 = 1; }
   if(!S._migTq10){ if(Number(S.tqqqMult) === 1.5) S.tqqqMult = 1.0; S._migTq10 = true; }  // 2026-11 확정 1.5→1.0 1회 이전
   if(S.qldWeight == null)   S.qldWeight   = 100;
   if(S.gldWeight == null)   S.gldWeight   = 0;
@@ -2962,18 +2977,38 @@ async function fetchSchd(){
 // ══ 📊 내 계좌 현황 · TQQQ 상한 (2026-11 백테스트: 평가액의 10%에 닿으면 웅덩이 TQQQ 매수 중단) ══
 function pfSet(k, v){ S[k] = v; localStorage.setItem("qld_s11", JSON.stringify(S)); renderPf(); if(typeof MD !== "undefined") renderDaily(MD); }
 function tqCapToggle(){ S.tqCapOn = !(S.tqCapOn !== false); pfSet("tqCapOn", S.tqCapOn); }
+const DIP_FREE_DAYS = 58, DIP_STOP_DAYS = 120;
+// 이번 웅덩이 경과 거래일: 수동 시작일 > 차트(6개월)에서 '종가<120선' 연속 일수
+function dipAge(){
+  if(S.dipStartMan && /^\d{4}-\d{2}-\d{2}$/.test(S.dipStartMan)) return { days: usTradingDays(S.dipStartMan, usYmd()), src: "수동" };
+  const ch = (typeof MD !== "undefined" && MD) ? (MD.chart6m || MD.chart2m) : null;
+  if(!ch || !ch.closes || !ch.ma120) return null;
+  const n = Math.min(ch.closes.length, ch.ma120.length); let k = 0;
+  for(let i = n - 1; i >= 0; i--){ const c = ch.closes[i], m = ch.ma120[i]; if(c != null && m != null && c < m) k++; else break; }
+  return { days: k, src: "자동", full: k === n && n > 0 };
+}
 function tqCapState(){
-  const on = S.tqCapOn !== false, cap = (d2num(S.tqCapPct) || 10) / 100;
+  const on = S.tqCapOn !== false, cap = (d2num(S.tqCapPct) || 20) / 100;
   let P = null; try { P = rbPlan(); } catch(e){}
   const cash = Math.max(0, d2num(S.pfResCash) || 0);
-  // 시작 1년 예외: 자산이 작을 땐 1주만 사도 상한을 넘으므로 매수 시작일부터 12개월은 상한 미적용 (백테스트상 결과 차이 없음)
-  let graceEnd = null;
-  if(S.pfStart && /^\d{4}-\d{2}-\d{2}$/.test(S.pfStart)){ const g = new Date(S.pfStart + "T00:00:00"); g.setFullYear(g.getFullYear() + 1); if(new Date() < g) graceEnd = g; }
-  const grace = !!graceEnd;
-  if(!P) return { on, cap, known:false, share:0, tqV:0, tot:cash, cash, P:null, grace, graceEnd };
+  // 웅덩이 58거래일 예외: 과거 큰·중간 웅덩이 평균 길이(57.8일)까지는 상한 없이 1배, 넘으면 상한 적용
+  //   (백테스트 1986~2026 세후: 중앙 6.69배로 '상한 없음' 6.66·'처음부터 20%' 6.65와 동급, 긴 폭락에서만 브레이크)
+  const DA = dipAge(), inDipNow = !!(typeof MD !== "undefined" && MD && MD.ma120 != null && MD.qld < MD.ma120);
+  const age = inDipNow && DA ? DA.days : 0;
+  const m58 = S.dip58Mode || "cap", m120 = S.dip120Mode || "stop";
+  // 단계: free(1~58일, 상한 없음) → 58일 선택(cap/stop) → 120일 선택(cap/stop). stop은 '이번 웅덩이' TQQQ 중단, 120선 회복 시 해제
+  let stage = "none";
+  if(inDipNow && DA){
+    if(age <= DIP_FREE_DAYS) stage = "free";
+    else if(age <= DIP_STOP_DAYS) stage = m58 === "stop" ? "stop58" : "cap";
+    else stage = (m58 === "stop" || m120 === "stop") ? (m58 === "stop" ? "stop58" : "stop120") : "cap";
+  }
+  const grace = stage === "free", stopNow = stage === "stop58" || stage === "stop120";
+  const graceEnd = grace ? DIP_FREE_DAYS - age : null;
+  if(!P) return { on, cap, known:false, share:0, tqV:0, tot:cash, cash, P:null, grace, graceEnd, stage, stopNow, age, m58, m120 };
   const tq = P.A.find(a => a.k === "tq"), tqV = tq ? tq.v : 0, tot = P.V + cash;
   const known = !!(tq && tq.sh > 0 && tq.uPx > 0) || (tq && tq.sh === 0 && tot > 0);
-  return { on, cap, known, share: tot > 0 ? tqV / tot : 0, tqV, tot, cash, P, grace, graceEnd };
+  return { on, cap, known, share: tot > 0 ? tqV / tot : 0, tqV, tot, cash, P, grace, graceEnd, stage, stopNow, age, m58, m120 };
 }
 function pfPrincipal(){   // 원금은 자동 추정하지 않음 — 토스 앱의 '원금'을 직접 입력
   const man = d2num(S.pfPrin);
@@ -3016,7 +3051,7 @@ function renderPf(){
   }
   const inp = "width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;background:var(--bg2,#fff);color:var(--text1);";
   const pr = pfPrincipal(), tot = C.tot, pl = pr.v > 0 && tot > 0 ? tot / pr.v - 1 : null;
-  const sharePct = C.share * 100, over = C.on && !C.grace && C.known && C.share >= C.cap;
+  const sharePct = C.share * 100, over = C.on && (C.stopNow || (!C.grace && C.known && C.share >= C.cap));
   const barW = Math.min(100, sharePct / Math.max(capPct * 2, 1) * 100), capX = 50;
   const noHold = !C.P || C.P.V <= 0;
   body.innerHTML = `
@@ -3039,21 +3074,25 @@ function renderPf(){
         <div style="height:100%;width:${barW}%;background:${over ? "#dc2626" : "var(--purple)"};"></div>
         ${C.on ? `<div style="position:absolute;top:0;bottom:0;left:${capX}%;width:2px;background:var(--text1);"></div>` : ""}
       </div>
+      ${C.stage === "cap" && C.age <= DIP_STOP_DAYS ? `<div style="font-size:10.5px;margin-top:5px;color:var(--text3);">🧭 웅덩이 ${C.age}거래일째 · 58일 지남(상한 ${capPct}% 단계) · <b>${DIP_STOP_DAYS - C.age}거래일 뒤 120일째 선택:</b> ${C.m120 === "stop" ? "이번 웅덩이 TQQQ 중단" : "상한으로 계속"}</div>` : ""}
       <div style="font-size:11px;margin-top:6px;line-height:1.6;color:${over ? "#b91c1c" : "var(--text2)"};font-weight:${over ? 800 : 500};">${
         !C.on ? "상한 꺼짐 — 웅덩이마다 TQQQ를 삽니다." :
+        C.stopNow ? `⏸ 이번 웅덩이 TQQQ 중단 (웅덩이 ${C.age}거래일째 · ${C.stage === "stop58" ? "58일째" : "120일째"} 선택) — QLD가 120선 위로 마감하면 해제되고, 다음 웅덩이는 다시 1배부터. 그동안 TQQQ 몫은 예비금 현금으로 쌓입니다.` :
         !C.known ? "TQQQ 시세를 불러오는 중이거나 보유 수량이 없습니다." :
-        C.grace ? `🌱 시작 1년 예외 (${C.graceEnd.getFullYear()}.${C.graceEnd.getMonth()+1}.${C.graceEnd.getDate()}까지) — 아직 자산이 작아 1주만 사도 상한을 넘기 때문에, 첫 1년은 상한 없이 웅덩이마다 TQQQ를 삽니다. 그 뒤부터 ${capPct}% 상한이 켜집니다.` :
-        over ? `⛔ 상한 도달 — 웅덩이가 와도 TQQQ는 쉬고, 그 돈은 예비금 현금으로 둡니다. ${capPct}% 아래로 내려가면 자동으로 다시 켜집니다.` :
+        C.grace ? `🌊 웅덩이 ${C.age}거래일째 — 평균 웅덩이(${DIP_FREE_DAYS}일)까지는 상한 없이 1배. <b>${C.graceEnd}거래일 뒤 58일째 선택:</b> ${C.m58 === "stop" ? "이번 웅덩이 TQQQ 중단" : `상한 ${capPct}%로 계속${C.share >= C.cap ? ` (지금 비중 ${(C.share*100).toFixed(1)}%라 그때부터 쉬게 됨)` : ""}`}.` :
+        over ? `⛔ 상한 도달${(()=>{const a=dipAge(); return a && MD && MD.qld < MD.ma120 ? ` (웅덩이 ${a.days}일째 · ${DIP_FREE_DAYS}일 지남)` : "";})()} — 웅덩이가 와도 TQQQ는 쉬고, 그 돈은 예비금 현금으로 둡니다. ${capPct}% 아래로 내려가면 자동으로 다시 켜집니다.` :
         `✅ 상한 아래 — 웅덩이 날 TQQQ 매수 켜짐 (상한까지 약 ${eokFmt(Math.max(0, C.cap * tot - C.tqV))} 여유)`}</div>
     </div>`}
-    <details style="margin-top:9px;" ${S.pfStart ? "" : "open"}><summary style="font-size:11px;color:var(--text3);cursor:pointer;font-weight:700;">원금 · 예비금 · 상한 설정</summary>
+    <details style="margin-top:9px;"><summary style="font-size:11px;color:var(--text3);cursor:pointer;font-weight:700;">원금 · 예비금 · 상한 설정</summary>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;font-size:10.5px;color:var(--text3);">
-        <label>매수 시작일<input type="date" value="${S.pfStart || ""}" onchange="pfSet('pfStart',this.value)" style="${inp}"></label>
+        <label>58일째 선택 (평균 웅덩이)<select onchange="pfSet('dip58Mode',this.value)" style="${inp}"><option value="cap" ${(S.dip58Mode||"cap")==="cap"?"selected":""}>상한 ${capPct}%로 계속 (권장)</option><option value="stop" ${S.dip58Mode==="stop"?"selected":""}>이번 웅덩이 TQQQ 중단</option></select></label>
+        <label>120일째 선택 (반반 구간)<select onchange="pfSet('dip120Mode',this.value)" style="${inp}"><option value="stop" ${(S.dip120Mode||"stop")==="stop"?"selected":""}>이번 웅덩이 TQQQ 중단 (권장)</option><option value="cap" ${S.dip120Mode==="cap"?"selected":""}>상한으로 계속</option></select></label>
+        <label>웅덩이 시작일 (자동 감지 실패 시만)<input type="date" value="${S.dipStartMan || ""}" onchange="pfSet('dipStartMan',this.value)" style="${inp}"></label>
         <label>예비금 현금 잔액 (지금)<input type="text" inputmode="numeric" placeholder="비우면 0" value="${S.pfResCash ? d2fmt(d2num(S.pfResCash)).replace(/[^0-9,]/g,"") : ""}" onchange="pfSet('pfResCash',d2num(this.value))" style="${inp}"></label>
         <label>원금 (토스 앱 숫자 그대로)<input type="text" inputmode="numeric" placeholder="예: 7,690,000" value="${S.pfPrin ? d2fmt(d2num(S.pfPrin)).replace(/[^0-9,]/g,"") : ""}" onchange="pfSet('pfPrin',d2num(this.value))" style="${inp}"></label>
-        <label>TQQQ 상한 %<select onchange="pfSet('tqCapPct',this.value)" style="${inp}">${[5,10,15,20].map(v => `<option value="${v}" ${v === capPct ? "selected" : ""}>${v}%${v === 10 ? " (권장)" : v === 5 ? " (방어 최우선)" : ""}</option>`).join("")}</select></label>
+        <label>TQQQ 상한 %<select onchange="pfSet('tqCapPct',this.value)" style="${inp}">${[5,10,15,20].map(v => `<option value="${v}" ${v === capPct ? "selected" : ""}>${v}%${v === 20 ? " (권장)" : v === 5 ? " (방어 최우선)" : ""}</option>`).join("")}</select></label>
       </div>
-      <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.6;">원금은 자동으로 추정하지 않아요. 토스 앱의 원금을 직접 넣으세요(월요일 점검 때 같이 갱신). 평가액 = 보유 수량 × 현재가 + 예비금 현금. 매수 시작일은 TQQQ 상한 첫 1년 예외 계산에만 씁니다.</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.6;">원금은 자동으로 추정하지 않아요. 토스 앱의 원금을 직접 넣으세요(월요일 점검 때 같이 갱신). 평가액 = 보유 수량 × 현재가 + 예비금 현금. 웅덩이 경과일은 차트에서 자동으로 세요(QLD 종가가 120선 아래인 연속 거래일). 120선을 회복하면 0으로 돌아가요.</div>
     </details>`;
 }
 function rbTotal(){ const P = rbPlan(); return { vE: P.E, vG: P.A.find(a => a.k === "gold").v, tot: P.V }; }
@@ -3443,7 +3482,7 @@ function renderDaily(d){
 
   const qld = d.qld, ma120 = d.ma120;
   const inDip = (ma120 != null && qld < ma120);
-  const CAP = tqCapState(), capHit = inDip && CAP.on && !CAP.grace && CAP.known && CAP.share >= CAP.cap;
+  const CAP = tqCapState(), capHit = inDip && CAP.on && (CAP.stopNow || (!CAP.grace && CAP.known && CAP.share >= CAP.cap));
   const USD = usToday();
   const tqqqAdd = inDip && !capHit && !USD.closed ? qldAmt * tmult : 0;
   const total = USD.closed ? 0 : daily + tqqqAdd;
@@ -3455,7 +3494,10 @@ function renderDaily(d){
   if(schdW > 0) parts.push(`SCHD ${Math.round(schdW)}`);
   const mixTxt = parts.length > 1 ? `${parts.join("·")} 비율로 ` : "";
 
-  if(capHit){
+  if(capHit && CAP.stopNow){
+    setBadge("🔔 웅덩이 · TQQQ 이번 웅덩이 중단", "#fee2e2", "#b91c1c");
+    setText("dd-explain", `웅덩이 ${CAP.age}거래일째 — ${CAP.stage === "stop58" ? "58일째 선택" : "120일째 선택"}에 따라 이번 웅덩이에서는 TQQQ를 더 사지 않아요. 오늘은 매일 매수액 ${d2fmt(daily)}만 ${mixTxt}넣고, TQQQ 몫(${d2fmt(qldAmt * tmult)})은 예비금 현금으로 쌓아 다음 웅덩이 실탄으로 둡니다. QLD가 120선 위로 마감하면 해제돼요.`);
+  } else if(capHit){
     setBadge("🔔 웅덩이 · TQQQ 상한 도달", "#fee2e2", "#b91c1c");
     setText("dd-explain", daily > 0
       ? `웅덩이지만 TQQQ가 평가액의 ${(CAP.share*100).toFixed(1)}%로 상한(${Math.round(CAP.cap*100)}%)에 닿았어요. 오늘은 매일 매수액 ${d2fmt(daily)}만 ${mixTxt}넣고, TQQQ 몫(${d2fmt(qldAmt * tmult)})은 예비금 현금으로 둡니다.`
@@ -3481,7 +3523,7 @@ function renderDaily(d){
   setText("dd-qld-amt", USD.closed ? "– 휴장" : daily > 0 ? d2fmt(qldAmt) : "—");
   setText("dd-sso-amt", PW.out ? "매수 안 함 · 연 1회 리밸런싱" : (ssoW > 0 ? d2fmt(ssoAmt) : "—"));
   setText("dd-gld-amt", gldW > 0 ? d2fmt(gldAmt) + " 적립" : "—");
-  setText("dd-tqqq-amt", USD.closed ? "– 휴장" : capHit ? "쉬기 · 상한 도달" : inDip ? (daily > 0 ? "+" + d2fmt(tqqqAdd) : "웅덩이 (금액 미설정)") : "– (웅덩이 아님)");
+  setText("dd-tqqq-amt", USD.closed ? "– 휴장" : capHit ? (CAP.stopNow ? "쉬기 · 이번 웅덩이 중단" : "쉬기 · 상한 도달") : inDip ? (daily > 0 ? "+" + d2fmt(tqqqAdd) : "웅덩이 (금액 미설정)") : "– (웅덩이 아님)");
   setText("dd-total2", daily > 0 ? d2fmt(total) : "—");
   renderFx(daily, tqqqAdd, d.usdkrw, gldAmt);
   renderGold(gldAmt);

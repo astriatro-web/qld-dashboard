@@ -577,6 +577,12 @@ details.strat-acc > summary:active { opacity: 0.85; }
     <div id="pf-body"></div>
   </div>
 
+  <!-- 📈 실제 자산 누적 -->
+  <div class="card" id="hist-card" style="padding:12px 14px;">
+    <div class="card-label" style="margin:0 0 8px;">📈 실제 자산 누적 <span style="font-weight:600;font-size:10.5px;color:var(--text3);">시뮬레이터 계획선과 비교</span></div>
+    <div id="hist-body"></div>
+  </div>
+
   <!-- 🥇 KRX 금 적립 -->
   <div class="card" id="gold-card" style="display:none;padding:12px 14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -2576,6 +2582,7 @@ function dailyCompute(){
   const tmultP = (S.tqqqMult != null && S.tqqqMult !== "") ? d2num(S.tqqqMult) : 1.0;
   const ltB = ltGet(accYears, 0, dShare), ltT = ltGet(accYears, tmultP, dShare), ltZ = ltGet(accYears, tmultP, 0);
   const rBase = ltB[rKey], rBoost = ltT[rKey];
+  window.PLAN_R = (tmultP > 0) ? { r50: ltT.r50, r25: ltT.r25, r10: ltT.r10 } : { r50: ltB.r50, r25: ltB.r25, r10: ltB.r10 };
   // 거치·인출 = 장기(20년) 수익률 · FIRE 글라이드가 켜져 있으면 FIRE 구성(엔진 F%) 기준
   const giS = glideInfo(engW), glideOn = giS.G > 0 && giS.F < engW;
   const dFire = glideOn ? Math.max(dShare, 1 - giS.F / 100) : dShare;
@@ -3030,9 +3037,10 @@ function tqCapState(){
   const known = !!(tq && tq.sh > 0 && tq.uPx > 0) || (tq && tq.sh === 0 && tot > 0);
   return { on, cap, known, share: tot > 0 ? tqV / tot : 0, tqV, tot, cash, P, grace, graceEnd, stage, stopNow, askNow, dipKey, age, m58, m120 };
 }
-function pfPrincipal(){   // 원금은 자동 추정하지 않음 — 토스 앱의 '원금'을 직접 입력
+function pfPrincipal(){   // 원금 = 토스 앱 '원금'(직접 입력) + 금 매수액(다른 계좌 · 매수 기록 합계) + 예비금 현금
   const man = d2num(S.pfPrin);
-  return man > 0 ? { v: man, est: false, how: "직접 입력" } : { v: 0, est: false, how: "" };
+  const gold = (S.goldLog || []).reduce((a, r) => a + (+r.krw || 0), 0), cash = Math.max(0, d2num(S.pfResCash) || 0);
+  return man > 0 ? { v: man + gold + cash, toss: man, gold, cash, est: false, how: "직접 입력" } : { v: 0, toss: 0, gold, cash, est: false, how: "" };
 }
 // ══ 📅 매주 월요일 점검: 금 매수 + QLD·TQQQ·SCHD 수량 입력 (TQQQ 상한 판단용) ══
 function wkMonday(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return goldYmd(d); }
@@ -3043,7 +3051,7 @@ function goldCan(){
   return { g: Math.floor(Math.max(0, pending) / gp.p), p: gp.p, left: Math.ceil((gp.p - Math.max(0, pending) % gp.p) / GOLD_DAILY) };
 }
 function wkQty(k, v){ S[k] = d2num(v); S.wkQtyAt = goldToday(); localStorage.setItem("qld_s11", JSON.stringify(S)); if(typeof renderRebal === "function") renderRebal(); if(typeof MD !== "undefined") renderDaily(MD); }
-function wkDone(){ S.wkDone = wkMonday(); S.wkQtyAt = S.wkQtyAt || goldToday(); localStorage.setItem("qld_s11", JSON.stringify(S)); renderPf(); }
+function wkDone(){ S.wkDone = wkMonday(); S.wkQtyAt = S.wkQtyAt || goldToday(); localStorage.setItem("qld_s11", JSON.stringify(S)); renderPf(); if(!snapRecord("week")) alert("이번 주 기록은 시세가 다 불러와진 뒤 자동으로 찍혀요."); renderHist(); }
 function wkHtml(inp){
   const mon = wkMonday(), done = S.wkDone === mon, g = goldCan();
   const md = mon.slice(5).replace("-", "/");
@@ -3061,6 +3069,187 @@ function wkHtml(inp){
     <label style="display:block;margin-top:6px;font-size:10.5px;color:var(--text3);font-weight:700;">토스 앱 원금 (원)<input type="text" inputmode="numeric" value="${S.pfPrin ? d2fmt(d2num(S.pfPrin)).replace(/[^0-9,]/g,"") : ""}" placeholder="예: 7,690,000" onchange="pfSet('pfPrin',d2num(this.value))" style="${inp}"></label>
     <button type="button" onclick="wkDone()" style="width:100%;margin-top:8px;border:none;background:var(--blue);color:#fff;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✅ 이번 주 점검 완료</button>
   </div>`;
+}
+// ══ 📈 실제 자산 누적 기록 (월요일 점검 + 대시보드 열 때 하루 1번 자동 · GAS 시트 '자산기록' 동기화) ══
+const SNAP_KEY = "snap_382d8541ad15cef07950";
+let HIST_SYNCED = false, HIST_SYNCING = false;
+function snapSaveLocal(){ localStorage.setItem("qld_s11", JSON.stringify(S)); }
+function snapNow(src){
+  const C = tqCapState(); if(!C.P || !(C.tot > 0)) return null;
+  const md = (typeof MD !== "undefined" && MD) ? MD : null; if(!md || !(md.usdkrw > 0)) return null;
+  if(!C.P.A.filter(a => !a.manual && a.sh > 0).every(a => a.uPx > 0)) return null;   // 시세가 다 들어온 뒤에만
+  const v = k => { const a = C.P.A.find(x => x.k === k); return a ? Math.round(a.v) : 0; };
+  const r = { d: goldToday(), tot: Math.round(C.tot), prin: Math.round(pfPrincipal().v || 0),
+           qld: v("qld"), tq: v("tq"), schd: v("schd"), gold: v("gold"), cash: Math.round(C.cash || 0), src, est: 0, u: Date.now() };
+  // 월요일 입력 이후 매일 산 몫 추정: 입력일 ~ 어제(뉴욕 거래일) × 오늘 기준 매수 계획을 산 가격 그대로 더함
+  const E = snapEst(C, md);
+  if(E && E.n > 0 && src !== "week"){
+    r.qld += Math.round(E.qld); r.schd += Math.round(E.schd); r.tq += Math.round(E.tq); r.cash += Math.round(E.cash);
+    r.tot += Math.round(E.qld + E.schd + E.tq + E.cash);
+    if(r.prin > 0) r.prin += Math.round(E.qld + E.schd + E.tq + E.cash);
+    r.est = E.n; if(src === "auto") r.src = "est";
+  }
+  return r;
+}
+function snapEst(C, md){
+  const base = S.wkQtyAt, daily = d2num(S.dailyBuy) || 0; if(!base || !(daily > 0)) return null;
+  const y = new Date(goldToday() + "T00:00:00"); y.setDate(y.getDate() - 1);
+  const to = goldYmd(y); if(to < base) return { n: 0 };
+  const n = usTradingDays(base, to); if(!n) return { n: 0 };
+  const PW = portW(), tmult = (S.tqqqMult != null && S.tqqqMult !== "") ? d2num(S.tqqqMult) : 1.0;
+  const qA = daily * PW.buy.qld / 100, sA = daily * PW.buy.schd / 100;
+  const inDip = md.ma120 != null && md.qld < md.ma120;
+  const capHit = inDip && C.on && (C.stopNow || (!C.grace && C.known && C.share >= C.cap));
+  const tA = inDip ? qA * tmult : 0;
+  return { n, qld: qA * n, schd: sA * n, tq: capHit ? 0 : tA * n, cash: capHit ? tA * n : 0 };
+}
+function snapRecord(src){
+  const r = snapNow(src); if(!r) return false;
+  S.snaps = S.snaps || {};
+  const old = S.snaps[r.d];
+  if(old && old.src === "week" && src === "auto") r.src = "week";
+  S.snaps[r.d] = r; snapSaveLocal();
+  const P = S.snapPush || {};
+  const changed = !(P.d === r.d && P.src === r.src && Math.abs((P.tot || 0) - r.tot) <= r.tot * 0.002 && P.prin === r.prin);
+  if(changed || src === "week") snapPush(r);
+  return true;
+}
+async function snapPush(r){
+  try {
+    const p = new URLSearchParams({ action:"snap_put", k:SNAP_KEY, d:r.d, tot:r.tot, prin:r.prin, qld:r.qld, tq:r.tq, schd:r.schd, gold:r.gold, cash:r.cash, src:r.src });
+    const res = await fetch(GAS_URL + "?" + p.toString(), { method:"GET", mode:"cors", redirect:"follow" });
+    const j = await res.json();
+    if(j && j.ok){ S.snapPush = { d:r.d, tot:r.tot, prin:r.prin, src:r.src, t:Date.now() }; S.snapSyncErr = ""; }
+    else S.snapSyncErr = (j && j.error) || "저장 실패";
+  } catch(e){ S.snapSyncErr = "GAS 연결 실패"; }
+  snapSaveLocal(); renderHist();
+}
+async function snapSync(){
+  if(HIST_SYNCED || HIST_SYNCING) return; HIST_SYNCING = true;
+  try {
+    const res = await fetch(`${GAS_URL}?action=snap_list&k=${SNAP_KEY}`, { method:"GET", mode:"cors", redirect:"follow" });
+    const j = await res.json();
+    if(j && j.ok && Array.isArray(j.rows)){
+      const loc = S.snaps || {}, srv = {};
+      j.rows.forEach(r => { if(r && /^\d{4}-\d{2}-\d{2}$/.test(r.d)) srv[r.d] = r; });
+      // 시트가 기준(시트에서 고친 숫자도 반영) · 이 기기에만 있는 날짜는 시트로 올림
+      Object.keys(loc).forEach(d => { if(!srv[d]) { srv[d] = loc[d]; snapPush(loc[d]); } else if(d === goldToday() && (loc[d].u || 0) > (srv[d].u || 0)) srv[d] = loc[d]; });
+      S.snaps = srv; S.snapSyncErr = ""; HIST_SYNCED = true;
+    } else S.snapSyncErr = (j && j.error) ? `시트: ${j.error}` : "시트 응답 이상 — GAS에 snap 코드를 붙여넣고 새 버전으로 배포했는지 확인";
+  } catch(e){ S.snapSyncErr = "GAS 연결 실패 (이 기기 기록만 표시)"; }
+  HIST_SYNCING = false; snapSaveLocal(); renderHist();
+}
+function histRows(){
+  return Object.values(S.snaps || {}).filter(r => r && r.tot > 0).sort((a, b) => a.d < b.d ? -1 : 1);
+}
+function histPlanR(){
+  if(window.PLAN_R && PLAN_R.r50 > -1) return PLAN_R;
+  try { const g = ltGet(10, 1, 0.25); return { r50: g.r50, r25: g.r25, r10: g.r10 }; } catch(e){ return { r50: 0.25, r25: 0.15, r10: 0.05 }; }
+}
+function histSetView(k){ S.histView = k; snapSaveLocal(); renderHist(); }
+function histSetRange(k){ S.histRange = k; snapSaveLocal(); renderHist(); }
+function renderHist(){
+  const box = document.getElementById("hist-body"); if(!box) return;
+  let rows = histRows();
+  const all = rows.length;
+  const rg = S.histRange || "all", cut = { "3m": 92, "1y": 366 }[rg];
+  if(cut){ const c = new Date(); c.setDate(c.getDate() - cut); const cs = c.toISOString().slice(0, 10); const f = rows.filter(r => r.d >= cs); if(f.length >= 2) rows = f; }
+  const PR = histPlanR();
+  const syncLine = `<div style="font-size:10px;color:${S.snapSyncErr ? "#b45309" : "var(--text3)"};margin-top:6px;line-height:1.6;">${S.snapSyncErr ? "⚠️ " + S.snapSyncErr : HIST_SYNCED ? `☁️ 구글 시트 '자산기록'과 동기화됨 · 기록 ${all}개` : "☁️ 시트 불러오는 중…"} · 대시보드를 열면 하루 1번 자동 기록(월요일 수량 + 그 뒤 매일 매수액으로 추정), 월요일 '점검 완료'를 누르면 실제 수량으로 다시 맞춰져요.</div>`;
+  if(rows.length < 2){
+    box.innerHTML = `<div style="font-size:11.5px;color:var(--text2);background:var(--bg3);border-radius:9px;padding:9px 11px;line-height:1.6;">${rows.length ? `첫 기록: <b>${rows[0].d}</b> 평가액 <b>${eokFmt(rows[0].tot)}</b>. ` : ""}기록이 2개 이상 쌓이면 그래프가 그려져요. 위 계좌 카드에 보유 수량·원금이 들어가 있으면 매일 자동으로 한 점씩 찍혀요.</div>
+      <button type="button" onclick="snapRecord('manual') ? renderHist() : alert('시세나 보유 수량이 아직 없어 기록할 수 없어요.')" style="margin-top:7px;border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);">📸 지금 기록</button>${syncLine}`;
+    return;
+  }
+  // 계획선: 첫 기록의 평가액에서 출발 → 이후 원금 증가분을 더하며 시뮬레이터 연수익률로 굴림
+  let p50 = rows[0].tot, p10 = rows[0].tot, lastPrin = rows[0].prin || 0;
+  rows.forEach((r, i) => {
+    if(i){ const dt = (new Date(r.d) - new Date(rows[i-1].d)) / 864e5 / 365;
+      const add = r.prin > 0 && lastPrin > 0 ? r.prin - lastPrin : 0;
+      p50 = p50 * Math.pow(1 + PR.r50, dt) + add; p10 = p10 * Math.pow(1 + PR.r10, dt) + add; }
+    if(r.prin > 0) lastPrin = r.prin;
+    r.p50 = p50; r.p10 = p10;
+  });
+  const W = 340, H = 200, L = 46, R = 8, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const t0 = new Date(rows[0].d).getTime(), t1 = new Date(rows[rows.length-1].d).getTime(), span = Math.max(t1 - t0, 864e5);
+  const mix = S.histView === "mix";
+  const vals = rows.flatMap(r => mix ? [r.tot, r.prin > 0 ? r.prin : null] : [r.tot, r.p50, r.p10, r.prin > 0 ? r.prin : null]).filter(v => v > 0);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.12 || hi * 0.05; lo = mix ? 0 : Math.max(0, lo - pad); hi = hi + pad;
+  const X = d => L + (new Date(d).getTime() - t0) / span * pw, Y = v => T + ph - (v - lo) / (hi - lo) * ph;
+  const path = (k, f) => rows.filter(r => r[k] > 0 && (!f || f(r))).map((r, i) => (i ? "L" : "M") + X(r.d).toFixed(1) + "," + Y(r[k]).toFixed(1)).join("");
+  const area = rows.map((r, i) => (i ? "L" : "M") + X(r.d).toFixed(1) + "," + Y(r.tot).toFixed(1)).join("") + `L${X(rows[rows.length-1].d).toFixed(1)},${T+ph}L${L},${T+ph}Z`;
+  const raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= raw);
+  let grid = "";
+  for(let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp){ const y = Y(v);
+    grid += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="0.6"/><text x="${L-4}" y="${y+3}" text-anchor="end" font-size="8.5" fill="var(--text3)">${eokFmt(v)}</text>`; }
+  const days = span / 864e5, nT = 4;
+  for(let i = 0; i <= nT; i++){ const tt = new Date(t0 + span * i / nT), x = L + pw * i / nT;
+    const lb = days > 400 ? `${String(tt.getFullYear()).slice(2)}.${tt.getMonth()+1}` : `${tt.getMonth()+1}/${tt.getDate()}`;
+    grid += `<text x="${x}" y="${H-8}" text-anchor="${i === 0 ? "start" : i === nT ? "end" : "middle"}" font-size="8.5" fill="var(--text3)">${lb}</text>`; }
+  const LAY = [["qld","QLD","#2563eb"],["tq","TQQQ","#7c3aed"],["schd","SCHD","#0891b2"],["gold","금","#d97706"],["cash","현금","#94a3b8"]];
+  let stack = "";
+  if(mix){
+    const acc = rows.map(() => 0);
+    LAY.forEach(([k, nm, col]) => {
+      if(!rows.some(r => r[k] > 0)) return;
+      const lower = acc.slice(); rows.forEach((r, i) => acc[i] += Math.max(0, r[k] || 0));
+      const top = rows.map((r, i) => (i ? "L" : "M") + X(r.d).toFixed(1) + "," + Y(acc[i]).toFixed(1)).join("");
+      const bot = rows.map((r, i) => [r, i]).reverse().map(([r, i]) => "L" + X(r.d).toFixed(1) + "," + Y(lower[i]).toFixed(1)).join("");
+      stack += `<path d="${top}${bot}Z" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="0.8"/>`;
+    });
+  }
+  const dots = rows.filter(r => r.src === "week").map(r => `<circle cx="${X(r.d).toFixed(1)}" cy="${Y(r.tot).toFixed(1)}" r="2.2" fill="#2563eb"/>`).join("");
+  const a = rows[0], z = rows[rows.length-1];
+  const pl = z.prin > 0 ? z.tot / z.prin - 1 : null, vsPlan = z.p50 > 0 ? z.tot / z.p50 - 1 : null;
+  const peak = Math.max(...rows.map(r => r.tot / Math.max(r.prin || r.tot, 1)));
+  const curM = z.prin > 0 ? z.tot / z.prin : null, ddFromPeak = curM && peak > 0 ? curM / peak - 1 : null;
+  const btn = (k, t) => `<button type="button" onclick="histSetRange('${k}')" style="border:1px solid ${rg === k ? "var(--blue)" : "var(--border)"};background:${rg === k ? "var(--blue)" : "var(--bg2)"};color:${rg === k ? "#fff" : "var(--text2)"};border-radius:7px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;">${t}</button>`;
+  const vbtn = (k, t) => { const on = (S.histView || "sum") === k; return `<button type="button" onclick="histSetView('${k}')" style="border:1px solid ${on ? "#0f172a" : "var(--border)"};background:${on ? "#0f172a" : "var(--bg2)"};color:${on ? "#fff" : "var(--text2)"};border-radius:7px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;">${t}</button>`; };
+  box.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+      <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">지금 평가액</div><b style="font-size:13.5px;">${eokFmt(z.tot)}</b></div>
+      <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금 대비</div><b style="font-size:13.5px;color:${pl == null ? "var(--text1)" : pl >= 0 ? "#16a34a" : "#dc2626"};">${pl == null ? "원금 입력 필요" : (pl >= 0 ? "+" : "") + (pl * 100).toFixed(1) + "%"}</b></div>
+      <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">계획(중앙) 대비</div><b style="font-size:13.5px;color:${vsPlan == null ? "var(--text1)" : vsPlan >= 0 ? "#16a34a" : "#dc2626"};">${vsPlan == null ? "—" : (vsPlan >= 0 ? "+" : "") + (vsPlan * 100).toFixed(1) + "%"}</b></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:center;margin-bottom:3px;">
+      <span style="font-size:10px;color:var(--text3);">${a.d.slice(2).replace(/-/g,".")} ~ ${z.d.slice(5).replace("-","/")}</span>
+      <span style="display:flex;gap:4px;flex-shrink:0;white-space:nowrap;">${vbtn("sum","합계")}${vbtn("mix","종목별")}<span style="width:4px;"></span>${btn("3m","3개월")}${btn("1y","1년")}${btn("all","전체")}</span>
+    </div>
+    <svg id="hist-svg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;">
+      ${grid}
+      ${mix ? stack + `<path d="${path("prin")}" fill="none" stroke="#0f172a" stroke-width="1.4" stroke-dasharray="2 2.5"/>` : `
+      <path d="${area}" fill="#2563eb" fill-opacity="0.08"/>
+      <path d="${path("p10")}" fill="none" stroke="#f97316" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="${path("p50")}" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="${path("prin")}" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="2 2.5"/>
+      <path d="${path("tot")}" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round"/>
+      ${dots}`}
+      <line id="hist-cur" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--text2)" stroke-width="0.8" style="display:none;"/>
+    </svg>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:9.5px;color:var(--text2);margin-top:3px;">${mix
+      ? LAY.filter(([k]) => rows.some(r => r[k] > 0)).map(([k, nm, col]) => `<span><b style="color:${col};">■</b> ${nm} ${eokFmt(z[k] || 0)}${z.tot > 0 ? ` (${Math.round((z[k] || 0) / z.tot * 100)}%)` : ""}</span>`).join("") + `<span><b style="color:#0f172a;">┅</b> 원금</span>`
+      : `<span><b style="color:#2563eb;">━</b> 실제 평가액 (● 월요일 점검)</span><span><b style="color:#64748b;">┅</b> 원금</span>
+      <span><b style="color:#6366f1;">╌</b> 계획 중앙 (연 ${(PR.r50*100).toFixed(0)}%)</span><span><b style="color:#f97316;">╌</b> 계획 하위 10% (연 ${(PR.r10*100).toFixed(0)}%)</span>`}
+    </div>
+    <div id="hist-pick" style="font-size:10.5px;color:var(--text1);margin-top:5px;padding:6px 8px;background:var(--bg2,#fff);border:1px solid var(--border);border-radius:8px;line-height:1.6;">${histPickHtml(z)}</div>
+    <div style="font-size:10.5px;color:var(--text2);line-height:1.6;margin-top:6px;">${ddFromPeak != null && ddFromPeak < -0.005 ? `원금 대비 배수가 기록상 최고점보다 <b style="color:#dc2626;">${Math.abs(ddFromPeak*100).toFixed(1)}%</b> 아래예요. 웅덩이에서 싸게 모으는 구간이에요 — 계획 하위 10% 선 근처여도 시뮬레이터 범위 안이에요.` : `원금 대비 배수가 기록상 최고점이에요.`}
+      계획선은 첫 기록의 평가액에서 출발해 이후 늘어난 원금을 더하며 시뮬레이터 수익률(지금 구성)로 굴린 값이에요. 몇 달 단위로는 실제가 계획선 위아래로 크게 출렁이는 게 정상이에요.</div>
+    <div style="display:flex;gap:6px;margin-top:7px;">
+      <button type="button" onclick="snapRecord('manual') ? renderHist() : alert('시세나 보유 수량이 아직 없어 기록할 수 없어요.')" style="border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);">📸 지금 기록</button>
+    </div>${syncLine}`;
+  const svg = document.getElementById("hist-svg"), cur = document.getElementById("hist-cur"), pk = document.getElementById("hist-pick");
+  const pick = ev => {
+    const b = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - b.left) / b.width * W;
+    const tt = t0 + Math.max(0, Math.min(1, (cx - L) / pw)) * span;
+    let best = rows[0]; rows.forEach(r => { if(Math.abs(new Date(r.d).getTime() - tt) < Math.abs(new Date(best.d).getTime() - tt)) best = r; });
+    const x = X(best.d); cur.setAttribute("x1", x); cur.setAttribute("x2", x); cur.style.display = ""; pk.innerHTML = histPickHtml(best);
+  };
+  svg.addEventListener("click", pick); svg.addEventListener("mousemove", pick); svg.addEventListener("touchstart", pick, { passive: true });
+}
+function histPickHtml(r){
+  const pl = r.prin > 0 ? r.tot / r.prin - 1 : null;
+  const parts = [["QLD", r.qld], ["TQQQ", r.tq], ["SCHD", r.schd], ["금", r.gold], ["현금", r.cash]].filter(x => x[1] > 0).map(x => `${x[0]} ${eokFmt(x[1])}`).join(" · ");
+  return `<b>${r.d}</b>${r.src === "week" ? " (월요일 점검)" : r.est > 0 ? ` <span style="color:var(--text3);">(월요일 수량 + ${r.est}거래일 매수 추정)</span>` : r.src === "est" ? ` <span style="color:var(--text3);">(매수 추정 포함)</span>` : ""} · 평가액 <b>${eokFmt(r.tot)}</b>${r.prin > 0 ? ` · 원금 ${eokFmt(r.prin)} (<b style="color:${pl >= 0 ? "#16a34a" : "#dc2626"};">${(pl >= 0 ? "+" : "") + (pl * 100).toFixed(1)}%</b>)` : ""} · 계획 중앙 ${eokFmt(r.p50)}<br><span style="color:var(--text3);">${parts}</span>`;
 }
 function renderPf(){
   const body = document.getElementById("pf-body"), btn = document.getElementById("tqcap-btn"); if(!body) return;
@@ -3085,7 +3274,7 @@ function renderPf(){
     <details style="margin-top:6px;"><summary style="font-size:10.5px;color:var(--text3);cursor:pointer;">계산 내역 보기</summary>
       <div style="font-size:11px;color:var(--text2);line-height:1.7;margin-top:5px;background:var(--bg3);border-radius:8px;padding:7px 9px;">
         <b>평가액</b> = ${C.P.A.filter(x => x.v > 0).map(x => `${x.nm} ${eokFmt(x.v)}`).join(" + ")}${C.cash > 0 ? ` + 예비금 현금 ${eokFmt(C.cash)}` : ""}<br>
-        <b>원금</b> = ${pr.v > 0 ? `${eokFmt(pr.v)} (직접 입력)` : "미입력 — 토스 앱의 원금을 넣으면 원금 대비가 계산돼요"}
+        <b>원금</b> = ${pr.v > 0 ? `토스 원금 ${eokFmt(pr.toss)}${pr.gold > 0 ? ` + 금 매수액 ${eokFmt(pr.gold)} (매수 기록 합계)` : ""}${pr.cash > 0 ? ` + 예비금 현금 ${eokFmt(pr.cash)}` : ""} = ${eokFmt(pr.v)}` : "미입력 — 토스 앱의 원금을 넣으면 원금 대비가 계산돼요"}
       </div>
     </details>
     <div style="margin-top:10px;">
@@ -3123,6 +3312,8 @@ function renderPf(){
       </div>
       <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.6;">원금은 자동으로 추정하지 않아요. 토스 앱의 원금을 직접 넣으세요(월요일 점검 때 같이 갱신). 평가액 = 보유 수량 × 현재가 + 예비금 현금. 웅덩이 경과일은 차트에서 자동으로 세요(QLD 종가가 120선 아래인 연속 거래일). 120선을 회복하면 0으로 돌아가요.</div>
     </details>`;
+  try { snapRecord("auto"); } catch(e){}
+  renderHist(); snapSync();
 }
 function rbTotal(){ const P = rbPlan(); return { vE: P.E, vG: P.A.find(a => a.k === "gold").v, tot: P.V }; }
 // ══ 🔄 연 1회 리밸런싱 카드 (보유 수량 기반 · 새 매수금 먼저 · 세금 추정 · 기록) ══

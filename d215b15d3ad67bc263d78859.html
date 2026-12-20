@@ -578,10 +578,10 @@ details.strat-acc > summary:active { opacity: 0.85; }
   </div>
 
   <!-- 📈 실제 자산 누적 -->
-  <div class="card" id="hist-card" style="padding:12px 14px;">
-    <div class="card-label" style="margin:0 0 8px;">📈 실제 자산 누적 <span style="font-weight:600;font-size:10.5px;color:var(--text3);">시뮬레이터 계획선과 비교</span></div>
-    <div id="hist-body"></div>
-  </div>
+  <a href="7cc4acb6c863eb972e743071.html" class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;text-decoration:none;color:inherit;">
+    <span><b style="font-size:13px;">💼 전체 자산 그래프</b><br><span style="font-size:10.5px;color:var(--text3);">매일 기록은 계속 쌓여요 · 별도 페이지(비번 7038)</span></span>
+    <span style="font-size:18px;color:var(--text3);">›</span>
+  </a>
 
   <!-- 🥇 KRX 금 적립 -->
   <div class="card" id="gold-card" style="display:none;padding:12px 14px;">
@@ -3146,6 +3146,15 @@ function histPlanR(){
   if(window.PLAN_R && PLAN_R.r50 > -1) return PLAN_R;
   try { const g = ltGet(10, 1, 0.25); return { r50: g.r50, r25: g.r25, r10: g.r10 }; } catch(e){ return { r50: 0.25, r25: 0.15, r10: 0.05 }; }
 }
+let HIST_MSG = "";
+function snapManual(){
+  const ok = snapRecord('manual');
+  const t = new Date(), hm = String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0");
+  HIST_MSG = ok ? `✅ ${goldToday().slice(5).replace("-","/")} ${hm} 기록했어요 — 하루 1점이라 오늘 점을 지금 값으로 바꿨어요.` : "⚠️ 시세나 보유 수량이 아직 다 안 들어와서 기록하지 못했어요. 잠시 뒤 다시 눌러주세요.";
+  renderHist();
+  setTimeout(() => { HIST_MSG = ""; renderHist(); }, 6000);
+}
+function histPrinSet(v){ pfSet('pfPrin', d2num(v)); snapRecord('manual'); renderHist(); }
 function histSetView(k){ S.histView = k; snapSaveLocal(); renderHist(); }
 function histSetRange(k){ S.histRange = k; snapSaveLocal(); renderHist(); }
 function renderHist(){
@@ -3158,7 +3167,7 @@ function renderHist(){
   const syncLine = `<div style="font-size:10px;color:${S.snapSyncErr ? "#b45309" : "var(--text3)"};margin-top:6px;line-height:1.6;">${S.snapSyncErr ? "⚠️ " + S.snapSyncErr : HIST_SYNCED ? `☁️ 구글 시트 '자산기록'과 동기화됨 · 기록 ${all}개` : "☁️ 시트 불러오는 중…"} · 대시보드를 열면 하루 1번 자동 기록(월요일 수량 + 그 뒤 매일 매수액으로 추정), 월요일 '점검 완료'를 누르면 실제 수량으로 다시 맞춰져요.</div>`;
   if(rows.length < 2){
     box.innerHTML = `<div style="font-size:11.5px;color:var(--text2);background:var(--bg3);border-radius:9px;padding:9px 11px;line-height:1.6;">${rows.length ? `첫 기록: <b>${rows[0].d}</b> 평가액 <b>${eokFmt(rows[0].tot)}</b>. ` : ""}기록이 2개 이상 쌓이면 그래프가 그려져요. 위 계좌 카드에 보유 수량·원금이 들어가 있으면 매일 자동으로 한 점씩 찍혀요.</div>
-      <button type="button" onclick="snapRecord('manual') ? renderHist() : alert('시세나 보유 수량이 아직 없어 기록할 수 없어요.')" style="margin-top:7px;border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);">📸 지금 기록</button>${syncLine}`;
+      ${HIST_MSG ? `<div style="font-size:11px;font-weight:700;margin-top:7px;color:${HIST_MSG[0] === "✅" ? "#15803d" : "#b45309"};">${HIST_MSG}</div>` : ""}<button type="button" onclick="snapManual()" style="margin-top:7px;border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);">📸 지금 기록</button>${syncLine}`;
     return;
   }
   // 계획선: 첫 기록의 평가액에서 출발 → 이후 원금 증가분을 더하며 시뮬레이터 연수익률로 굴림
@@ -3182,7 +3191,7 @@ function renderHist(){
   let grid = "";
   for(let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp){ const y = Y(v);
     grid += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="0.6"/><text x="${L-4}" y="${y+3}" text-anchor="end" font-size="8.5" fill="var(--text3)">${eokFmt(v)}</text>`; }
-  const days = span / 864e5, nT = 4;
+  const days = span / 864e5, nT = Math.max(1, Math.min(4, Math.round(days)));
   for(let i = 0; i <= nT; i++){ const tt = new Date(t0 + span * i / nT), x = L + pw * i / nT;
     const lb = days > 400 ? `${String(tt.getFullYear()).slice(2)}.${tt.getMonth()+1}` : `${tt.getMonth()+1}/${tt.getDate()}`;
     grid += `<text x="${x}" y="${H-8}" text-anchor="${i === 0 ? "start" : i === nT ? "end" : "middle"}" font-size="8.5" fill="var(--text3)">${lb}</text>`; }
@@ -3208,9 +3217,11 @@ function renderHist(){
   box.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
       <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">지금 평가액</div><b style="font-size:13.5px;">${eokFmt(z.tot)}</b></div>
-      <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금 대비</div><b style="font-size:13.5px;color:${pl == null ? "var(--text1)" : pl >= 0 ? "#16a34a" : "#dc2626"};">${pl == null ? "원금 입력 필요" : (pl >= 0 ? "+" : "") + (pl * 100).toFixed(1) + "%"}</b></div>
+      <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">원금 대비</div><b style="font-size:13.5px;color:${pl == null ? "#b45309" : pl >= 0 ? "#16a34a" : "#dc2626"};">${pl == null ? "아래에 입력 ↓" : (pl >= 0 ? "+" : "") + (pl * 100).toFixed(1) + "%"}</b></div>
       <div style="background:var(--bg3);border-radius:9px;padding:7px 9px;"><div style="font-size:10px;color:var(--text3);font-weight:700;">계획(중앙) 대비</div><b style="font-size:13.5px;color:${vsPlan == null ? "var(--text1)" : vsPlan >= 0 ? "#16a34a" : "#dc2626"};">${vsPlan == null ? "—" : (vsPlan >= 0 ? "+" : "") + (vsPlan * 100).toFixed(1) + "%"}</b></div>
     </div>
+    ${!(d2num(S.pfPrin) > 0) ? `<label style="display:block;margin:0 0 8px;font-size:11px;font-weight:800;color:#b45309;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:7px 9px;">토스 앱 '원금' 숫자를 넣어주세요 (금 매수액·예비금은 자동으로 더해져요)
+      <input type="text" inputmode="numeric" placeholder="예: 20,000,000" onchange="histPrinSet(this.value)" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:7px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;"></label>` : ""}
     <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:center;margin-bottom:3px;">
       <span style="font-size:10px;color:var(--text3);">${a.d.slice(2).replace(/-/g,".")} ~ ${z.d.slice(5).replace("-","/")}</span>
       <span style="display:flex;gap:4px;flex-shrink:0;white-space:nowrap;">${vbtn("sum","합계")}${vbtn("mix","종목별")}<span style="width:4px;"></span>${btn("3m","3개월")}${btn("1y","1년")}${btn("all","전체")}</span>
@@ -3234,8 +3245,9 @@ function renderHist(){
     <div id="hist-pick" style="font-size:10.5px;color:var(--text1);margin-top:5px;padding:6px 8px;background:var(--bg2,#fff);border:1px solid var(--border);border-radius:8px;line-height:1.6;">${histPickHtml(z)}</div>
     <div style="font-size:10.5px;color:var(--text2);line-height:1.6;margin-top:6px;">${ddFromPeak != null && ddFromPeak < -0.005 ? `원금 대비 배수가 기록상 최고점보다 <b style="color:#dc2626;">${Math.abs(ddFromPeak*100).toFixed(1)}%</b> 아래예요. 웅덩이에서 싸게 모으는 구간이에요 — 계획 하위 10% 선 근처여도 시뮬레이터 범위 안이에요.` : `원금 대비 배수가 기록상 최고점이에요.`}
       계획선은 첫 기록의 평가액에서 출발해 이후 늘어난 원금을 더하며 시뮬레이터 수익률(지금 구성)로 굴린 값이에요. 몇 달 단위로는 실제가 계획선 위아래로 크게 출렁이는 게 정상이에요.</div>
+    ${HIST_MSG ? `<div style="font-size:11px;font-weight:700;margin-top:7px;color:${HIST_MSG[0] === "✅" ? "#15803d" : "#b45309"};">${HIST_MSG}</div>` : ""}
     <div style="display:flex;gap:6px;margin-top:7px;">
-      <button type="button" onclick="snapRecord('manual') ? renderHist() : alert('시세나 보유 수량이 아직 없어 기록할 수 없어요.')" style="border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);">📸 지금 기록</button>
+      <button type="button" onclick="snapManual()" style="border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);">📸 지금 기록</button>
     </div>${syncLine}`;
   const svg = document.getElementById("hist-svg"), cur = document.getElementById("hist-cur"), pk = document.getElementById("hist-pick");
   const pick = ev => {

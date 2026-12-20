@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>💼 전체 자산</title>
+<style>
+:root{
+  --bg:#f1f5fb; --bg2:#ffffff; --bg3:#f1f5f9; --border:#e2e8f0; --text1:#0f172a; --text2:#475569; --text3:#94a3b8;
+  --blue:#2563eb; --green:#16a34a; --red:#dc2626; --amber:#b45309; --shadow:0 2px 12px rgba(37,99,235,0.08);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text1);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 60px;}
+.hdr{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 20px rgba(37,99,235,0.3);}
+.hdr .t{font-size:13px;font-weight:800;opacity:.85;}
+.hdr .big{font-size:30px;font-weight:900;letter-spacing:-0.5px;margin-top:4px;}
+.hdr .sub{font-size:11px;opacity:.8;margin-top:4px;line-height:1.6;}
+.card{background:var(--bg2);border-radius:16px;padding:13px 14px;margin-top:12px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.lbl{font-size:12.5px;font-weight:900;color:var(--text2);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.mini{font-size:10.5px;color:var(--text3);font-weight:600;}
+.tile{background:var(--bg3);border-radius:10px;padding:8px 10px;}
+.tile .k{font-size:10px;color:var(--text3);font-weight:700;}
+.tile b{font-size:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.btn{border:1.5px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--text1);}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;}
+.seg{border:1px solid var(--border);background:var(--bg2);color:var(--text2);border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+.seg.on{background:#0f172a;border-color:#0f172a;color:#fff;}
+.seg.onb{background:var(--blue);border-color:var(--blue);color:#fff;}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bg3);font-size:12px;}
+.row:first-child{border-top:none;}
+.bar{height:7px;border-radius:4px;background:var(--bg3);overflow:hidden;margin-top:3px;}
+.bar i{display:block;height:100%;}
+input,select{font-family:inherit;}
+.ed{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:6px 7px;font-size:12px;background:#fff;color:var(--text1);}
+.edrow{display:grid;grid-template-columns:92px 1fr 1fr;gap:5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);}
+.edrow2{display:grid;grid-template-columns:1fr 1fr 34px;gap:5px;margin-top:5px;}
+.x{border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;font-weight:900;cursor:pointer;}
+.card.closed > :not(.lbl){display:none;}
+.card > .lbl{cursor:pointer;user-select:none;}
+.card > .lbl .chev{display:inline-block;transition:transform .15s;color:var(--text3);font-size:11px;margin-left:4px;}
+.card.closed > .lbl .chev{transform:rotate(-90deg);}
+.card.closed > .lbl{margin-bottom:0;}
+.note{font-size:10.5px;color:var(--text3);line-height:1.65;margin-top:6px;}
+.warn{font-size:11px;color:var(--amber);font-weight:700;line-height:1.6;}
+#gate{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a,#2563eb);display:flex;align-items:center;justify-content:center;z-index:99;}
+#gate .box{background:#fff;border-radius:18px;padding:22px 20px;width:min(320px,86vw);text-align:center;}
+#gate input{width:100%;font-size:20px;text-align:center;letter-spacing:6px;padding:10px;border:2px solid var(--border);border-radius:12px;margin:12px 0 8px;}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="box">
+    <div style="font-size:26px;">💼</div>
+    <div style="font-weight:900;margin-top:6px;">전체 자산</div>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')checkPW()">
+    <div id="pwErr" style="display:none;color:var(--red);font-size:12px;font-weight:700;margin-bottom:6px;">비밀번호가 달라요</div>
+    <button class="btn pri" style="width:100%;padding:11px;font-size:14px;" onclick="checkPW()">입장</button>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none;">
+  <div class="hdr">
+    <div class="t">💼 전체 자산</div>
+    <div class="big" id="h-total">—</div>
+    <div class="sub" id="h-sub">불러오는 중…</div>
+  </div>
+
+  <div class="card" id="c-chart">
+    <div class="lbl">📈 자산 누적 그래프 <span id="g-range" class="mini"></span></div>
+    <div id="chart-box"><div class="note">불러오는 중…</div></div>
+  </div>
+
+  <div class="card" id="c-acct">
+    <div class="lbl">🏦 계좌별 <span class="mini" id="acct-asof"></span></div>
+    <div id="acct-box"></div>
+  </div>
+
+  <div class="card" id="c-kind">
+    <div class="lbl">🧩 자산 종류별</div>
+    <div id="kind-box"></div>
+  </div>
+
+  <div class="card" id="c-hold">
+    <div class="lbl">📋 보유 종목 <button class="btn" onclick="loadAll(true)">↻ 시세 새로</button></div>
+    <div id="hold-box"></div>
+  </div>
+
+  <div class="card" id="c-ed">
+    <div class="lbl">✏️ 보유자산 입력 <span class="mini">이 폰에만 저장 · 바뀔 때만</span></div>
+    <div id="ed-box"></div>
+  </div>
+
+  <div class="note" id="foot" style="text-align:center;margin-top:14px;"></div>
+</div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxhYlpp3Iq-iK-84cejY2uMIU6IybsgRlJ-SNx16OmmTPc4i4fBF8QFjYZURwV4hnpItA/exec";
+const KEY = "snap_382d8541ad15cef07950";
+const PW_HASH = "45dbc5d50e2da2279347ccee4b5c0c7e5ec72885e870e61abb2aa311700f9b3b";
+const DIP_PAGE = "d215b15d3ad67bc263d78859.html";
+const LS = "qld_assets1";
+const KINDS = { usetf:["미국 지수·ETF","#2563eb","주","QLD"], us:["미국 개별주","#7c3aed","주","AAPL"], kr:["한국주식","#0891b2","주","005930"],
+                coin:["코인","#f59e0b","개","BTC"], gold:["KRX 금","#d97706","g",""], cash:["현금","#94a3b8","원",""] };
+const ACCT_COLORS = ["#2563eb","#f59e0b","#16a34a","#db2777","#0891b2","#7c3aed","#64748b","#ea580c"];
+const DIP_NAME = "DipBoost (토스+금적립)";
+let ST = {}; try { ST = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch(e){ ST = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(ST)); } catch(e){} }
+let PF = null, SNAP = [], ED = null, ERR = "";
+
+// ── 비밀번호 ──
+async function sha256(s){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,"0")).join(""); }
+async function checkPW(){
+  const v = document.getElementById("pw").value;
+  if(await sha256(v) === PW_HASH){ sessionStorage.setItem("qld_auth_assets","1"); enter(); }
+  else { document.getElementById("pwErr").style.display = "block"; document.getElementById("pw").value = ""; }
+}
+function enter(){ document.getElementById("gate").style.display = "none"; document.getElementById("app").style.display = "block"; loadAll(false); }
+if(sessionStorage.getItem("qld_auth_assets") === "1") enter(); else setTimeout(() => document.getElementById("pw").focus(), 100);
+
+// ── 아코디언: 카드 제목을 누르면 접기/펴기 (상태 기억) ──
+function initFold(){
+  ST.closed = ST.closed || { "c-ed": true };
+  document.querySelectorAll(".card[id]").forEach(c => {
+    const l = c.querySelector(":scope > .lbl"); if(!l || l.dataset.fold) return;
+    l.dataset.fold = "1";
+    const t = l.firstChild; const ch = document.createElement("span"); ch.className = "chev"; ch.textContent = "▾";
+    const w = document.createElement("span"); l.insertBefore(w, t); w.appendChild(t); w.appendChild(ch);
+    if(ST.closed[c.id]) c.classList.add("closed");
+    l.addEventListener("click", ev => {
+      if(ev.target.closest("button,a,input,select")) return;
+      c.classList.toggle("closed"); ST.closed[c.id] = c.classList.contains("closed"); save();
+    });
+  });
+}
+initFold();
+
+// ── 숫자 표시 ──
+function eok(x){ if(!isFinite(x)) return "—"; const a = Math.abs(x); return a >= 1e8 ? (x/1e8).toFixed(a >= 1e10 ? 0 : 2) + "억" : Math.round(x/1e4).toLocaleString() + "만"; }
+function won(x){ return isFinite(x) ? Math.round(x).toLocaleString() + "원" : "—"; }
+function pct(x, d){ return (x >= 0 ? "+" : "") + (x * 100).toFixed(d == null ? 1 : d) + "%"; }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+// ── 불러오기 ──
+async function getJSON(url){ const r = await fetch(url, { method:"GET", redirect:"follow" }); return r.json(); }
+// 다른 계좌 보유자산·기록은 이 브라우저(localStorage)에만 저장. GAS에는 티커만 보내 시세만 받음.
+function itemKey(h){ return h.kind + ":" + (h.kind === "coin" ? String(h.ticker).replace(/^KRW-/, "") : h.ticker); }
+async function loadAll(force){
+  ERR = "";
+  document.getElementById("h-sub").textContent = "시세 불러오는 중…";
+  const hold = ST.hold || [];
+  const tick = [...new Map(hold.filter(h => h.kind !== "cash").map(h => [itemKey(h), { kind:h.kind, ticker:h.ticker }])).values()];
+  const [qq, sn] = await Promise.allSettled([
+    tick.length ? getJSON(`${GAS_URL}?action=quotes&k=${KEY}&t=${encodeURIComponent(JSON.stringify(tick))}`) : Promise.resolve({ ok:true, q:{}, fx:null }),
+    getJSON(`${GAS_URL}?action=snap_list&k=${KEY}`)
+  ]);
+  let Q = { q:{}, fx: ST.fx || null };
+  if(qq.status === "fulfilled" && qq.value && qq.value.ok){ Q = qq.value; if(Q.fx) ST.fx = Q.fx; }
+  else ERR = qq.status === "fulfilled" ? `시세: ${(qq.value && qq.value.error) || "응답 이상"} — GAS를 새 버전으로 배포했는지 확인` : "GAS 연결 실패 (마지막 시세로 표시)";
+  ST.px = ST.px || {};
+  const fx = Q.fx || ST.fx, items = [], missing = [], byAcct = {}, byKind = {}; let tot = 0, stale = 0;
+  hold.forEach(h => {
+    const k = itemKey(h); let q = Q.q && Q.q[k];
+    if(q && q.krw > 0) ST.px[k] = q; else if(ST.px[k]){ q = ST.px[k]; stale++; }
+    let v = null, px = null;
+    if(h.kind === "cash"){ v = h.qty; px = 1; } else if(q){ px = q.krw; v = h.qty * q.krw; }
+    let cost = null;
+    if(h.avg > 0) cost = (h.kind === "us" || h.kind === "usetf") ? (fx ? h.qty * h.avg * fx : null) : h.qty * h.avg;
+    if(v == null) missing.push(h.acct + " " + (h.name || h.ticker));
+    else { tot += v; byAcct[h.acct] = (byAcct[h.acct] || 0) + v; byKind[h.kind] = (byKind[h.kind] || 0) + v; }
+    items.push({ ...h, pxKrw:px, local: q && q.local != null ? q.local : null, cur: q && q.cur || (h.kind === "cash" ? "KRW" : ""), value:v, cost, src: q ? q.src : "" });
+  });
+  // 오늘 기록 (하루 1점, 이 브라우저에만)
+  ST.hist = ST.hist || [];
+  const t = new Date(), today = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+  if(hold.length && tot > 0 && !missing.length){
+    const r = o => Object.fromEntries(Object.entries(o).map(([k,v]) => [k, Math.round(v)]));
+    ST.hist = ST.hist.filter(x => x.d !== today).concat([{ d: today, tot: Math.round(tot), byAcct: r(byAcct), byKind: r(byKind) }]).sort((a,b) => a.d < b.d ? -1 : 1);
+  }
+  const hm = String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0");
+  PF = { items, fx, missing, rows: ST.hist, fetched_at: `${today} ${hm}${stale ? ` (일부 직전 시세 ${stale}개)` : ""}` };
+  if(sn.status === "fulfilled" && sn.value && sn.value.ok){ SNAP = (sn.value.rows || []).filter(r => r.tot > 0).sort((a,b) => a.d < b.d ? -1 : 1); ST.snapCache = SNAP; }
+  else SNAP = ST.snapCache || [];
+  save();
+  if(!ED) ED = edFromPF();
+  renderAll();
+}
+
+// ── 날짜별로 합치기: DipBoost(자산기록) + 다른 계좌(기타자산기록), 빈 날은 직전 값 유지 ──
+function series(){
+  const oth = (PF && PF.rows || []).slice().sort((a,b) => a.d < b.d ? -1 : 1);
+  const dates = [...new Set([...SNAP.map(r => r.d), ...oth.map(r => r.d)])].sort();
+  const start = oth.length ? oth[0].d : (SNAP[0] && SNAP[0].d);
+  const out = []; let di = -1, oi = -1;
+  dates.forEach(d => {
+    while(di + 1 < SNAP.length && SNAP[di+1].d <= d) di++;
+    while(oi + 1 < oth.length && oth[oi+1].d <= d) oi++;
+    if(!start || d < start) return;
+    const dv = di >= 0 ? SNAP[di] : null, ov = oi >= 0 ? oth[oi] : null;
+    const acct = {}, kind = {};
+    if(dv){ acct[DIP_NAME] = dv.tot;
+      kind.usetf = (kind.usetf || 0) + (dv.qld || 0) + (dv.tq || 0) + (dv.schd || 0);
+      kind.gold = (kind.gold || 0) + (dv.gold || 0); kind.cash = (kind.cash || 0) + (dv.cash || 0);
+      const rest = dv.tot - (dv.qld || 0) - (dv.tq || 0) - (dv.schd || 0) - (dv.gold || 0) - (dv.cash || 0);
+      if(rest > 0) kind.usetf += rest; }
+    if(ov){ Object.entries(ov.byAcct || {}).forEach(([k,v]) => acct[k] = (acct[k] || 0) + v);
+      Object.entries(ov.byKind || {}).forEach(([k,v]) => kind[k] = (kind[k] || 0) + v); }
+    const tot = (dv ? dv.tot : 0) + (ov ? ov.tot : 0);
+    if(tot > 0) out.push({ d, tot, acct, kind, dip: dv, oth: ov, dipPrin: dv && dv.prin > 0 ? dv.prin : 0 });
+  });
+  return out;
+}
+function acctOrder(rows){
+  const last = rows.length ? rows[rows.length-1].acct : {};
+  const names = [...new Set(rows.flatMap(r => Object.keys(r.acct)))];
+  return names.sort((a,b) => (a === DIP_NAME ? -1 : b === DIP_NAME ? 1 : (last[b] || 0) - (last[a] || 0)));
+}
+
+function renderAll(){
+  const rows = series(), z = rows[rows.length-1];
+  const dipZ = SNAP[SNAP.length-1];
+  document.getElementById("h-total").textContent = z ? eok(z.tot) + "원" : "—";
+  const subs = [];
+  if(z){ subs.push(`기준 ${z.d}`); if(rows.length > 1){ const a = rows[0]; subs.push(`기록 시작(${a.d.slice(5).replace("-","/")}) 대비 ${pct(z.tot / a.tot - 1)}`); } }
+  if(PF && PF.fx) subs.push(`환율 ${Math.round(PF.fx).toLocaleString()}원`);
+  document.getElementById("h-sub").innerHTML = (ERR ? `<span style="color:#fde68a;">⚠️ ${esc(ERR)}</span><br>` : "") + (subs.join(" · ") || "기록이 아직 없어요 — 아래에서 보유자산을 입력하세요");
+  renderChart(rows); renderAcct(rows, dipZ); renderKind(rows); renderHold(); renderEd();
+  document.getElementById("foot").innerHTML = `DipBoost 부분은 개인 대시보드의 매일 기록(시트 '자산기록')을, 다른 계좌는 이 폰에 저장한 수량 × 시세예요.<br>다른 계좌 기록은 이 폰에서 페이지를 연 날 하루 1점씩 쌓여요(서버엔 저장 안 함).<br><a href="${DIP_PAGE}" style="color:var(--blue);font-weight:800;">→ DipBoost 대시보드</a>`;
+}
+
+// ── 그래프 ──
+function setV(k){ ST.view = k; save(); renderChart(series()); }
+function setR(k){ ST.range = k; save(); renderChart(series()); }
+function renderChart(all){
+  const box = document.getElementById("chart-box");
+  let rows = all;
+  const rg = ST.range || "all", cut = { "3m":92, "1y":366 }[rg];
+  if(cut){ const c = new Date(); c.setDate(c.getDate() - cut); const cs = c.toISOString().slice(0,10); const f = rows.filter(r => r.d >= cs); if(f.length >= 2) rows = f; }
+  if(rows.length < 2){
+    box.innerHTML = `<div class="note" style="font-size:11.5px;color:var(--text2);background:var(--bg3);border-radius:9px;padding:9px 11px;">${rows.length ? `첫 기록 <b>${rows[0].d}</b> · <b>${eok(rows[0].tot)}</b>. ` : ""}기록이 2일 이상 쌓이면 그래프가 그려져요. 이 페이지와 DipBoost 대시보드를 열 때마다 하루 1점씩 기록돼요.</div>`;
+    document.getElementById("g-range").textContent = ""; return;
+  }
+  const view = ST.view || "sum";
+  const W = 340, H = 210, L = 46, R = 8, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const t0 = new Date(rows[0].d).getTime(), t1 = new Date(rows[rows.length-1].d).getTime(), span = Math.max(t1 - t0, 864e5);
+  let lo, hi;
+  if(view === "sum"){ const v = rows.map(r => r.tot); lo = Math.min(...v); hi = Math.max(...v); const p = (hi - lo) * 0.15 || hi * 0.03; lo = Math.max(0, lo - p); hi += p; }
+  else { lo = 0; hi = Math.max(...rows.map(r => r.tot)) * 1.08; }
+  const X = d => L + (new Date(d).getTime() - t0) / span * pw, Y = v => T + ph - (v - lo) / (hi - lo) * ph;
+  const raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1,2,2.5,5,10].map(k => k * mag).find(s => s >= raw);
+  let g = "";
+  for(let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp){ const y = Y(v);
+    g += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="0.6"/><text x="${L-4}" y="${y+3}" text-anchor="end" font-size="8.5" fill="var(--text3)">${eok(v)}</text>`; }
+  const days = span / 864e5, nT = Math.max(1, Math.min(4, Math.round(days)));
+  for(let i = 0; i <= nT; i++){ const tt = new Date(t0 + span * i / nT), x = L + pw * i / nT;
+    const lb = days > 400 ? `${String(tt.getFullYear()).slice(2)}.${tt.getMonth()+1}` : `${tt.getMonth()+1}/${tt.getDate()}`;
+    g += `<text x="${x}" y="${H-8}" text-anchor="${i === 0 ? "start" : i === nT ? "end" : "middle"}" font-size="8.5" fill="var(--text3)">${lb}</text>`; }
+  let layers = [], legend = "";
+  if(view === "acct"){ const names = acctOrder(rows); layers = names.map((n, i) => [n, ACCT_COLORS[i % ACCT_COLORS.length], r => r.acct[n] || 0]); }
+  else if(view === "kind"){ layers = Object.keys(KINDS).filter(k => rows.some(r => r.kind[k] > 0)).map(k => [KINDS[k][0], KINDS[k][1], r => r.kind[k] || 0]); }
+  let body = "";
+  const z = rows[rows.length-1];
+  if(view === "sum"){
+    const line = rows.map((r,i) => (i ? "L" : "M") + X(r.d).toFixed(1) + "," + Y(r.tot).toFixed(1)).join("");
+    body = `<path d="${line}L${X(z.d).toFixed(1)},${T+ph}L${L},${T+ph}Z" fill="#2563eb" fill-opacity="0.08"/><path d="${line}" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round"/>`;
+    legend = `<span><b style="color:#2563eb;">━</b> 총자산</span>`;
+  } else {
+    const acc = rows.map(() => 0);
+    layers.forEach(([nm, col, f]) => {
+      const lower = acc.slice(); rows.forEach((r,i) => acc[i] += Math.max(0, f(r)));
+      const top = rows.map((r,i) => (i ? "L" : "M") + X(r.d).toFixed(1) + "," + Y(acc[i]).toFixed(1)).join("");
+      const bot = rows.map((r,i) => [r,i]).reverse().map(([r,i]) => "L" + X(r.d).toFixed(1) + "," + Y(lower[i]).toFixed(1)).join("");
+      body += `<path d="${top}${bot}Z" fill="${col}" fill-opacity="0.6" stroke="${col}" stroke-width="0.8"/>`;
+    });
+    legend = layers.map(([nm, col, f]) => `<span><b style="color:${col};">■</b> ${esc(nm)} ${eok(f(z))} (${Math.round(f(z) / z.tot * 100)}%)</span>`).join("");
+  }
+  const sb = (k, t) => `<button class="seg ${(ST.view || "sum") === k ? "on" : ""}" onclick="setV('${k}')">${t}</button>`;
+  const rb = (k, t) => `<button class="seg ${rg === k ? "onb" : ""}" onclick="setR('${k}')">${t}</button>`;
+  document.getElementById("g-range").textContent = `${rows[0].d.slice(2).replace(/-/g,".")} ~ ${z.d.slice(5).replace("-","/")}`;
+  box.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;margin-bottom:4px;">
+      <span style="display:flex;gap:4px;">${sb("sum","합계")}${sb("acct","계좌별")}${sb("kind","종류별")}</span>
+      <span style="display:flex;gap:4px;">${rb("3m","3개월")}${rb("1y","1년")}${rb("all","전체")}</span>
+    </div>
+    <svg id="svg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;">
+      ${g}${body}<line id="cur" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--text2)" stroke-width="0.8" style="display:none;"/>
+    </svg>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:9.5px;color:var(--text2);margin-top:3px;">${legend}</div>
+    <div id="pick" style="font-size:10.5px;margin-top:6px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;line-height:1.6;">${pickHtml(z)}</div>`;
+  const svg = document.getElementById("svg"), cur = document.getElementById("cur"), pk = document.getElementById("pick");
+  const pick = ev => {
+    const b = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - b.left) / b.width * W;
+    const tt = t0 + Math.max(0, Math.min(1, (cx - L) / pw)) * span;
+    let best = rows[0]; rows.forEach(r => { if(Math.abs(new Date(r.d) - tt) < Math.abs(new Date(best.d) - tt)) best = r; });
+    const x = X(best.d); cur.setAttribute("x1", x); cur.setAttribute("x2", x); cur.style.display = ""; pk.innerHTML = pickHtml(best);
+  };
+  svg.addEventListener("click", pick); svg.addEventListener("mousemove", pick); svg.addEventListener("touchstart", pick, { passive:true });
+}
+function pickHtml(r){
+  const parts = Object.entries(r.acct).sort((a,b) => b[1] - a[1]).map(([k,v]) => `${esc(k)} ${eok(v)}`).join(" · ");
+  return `<b>${r.d}</b> · 총자산 <b>${eok(r.tot)}</b><br><span style="color:var(--text3);">${parts}</span>`;
+}
+
+// ── 계좌별 / 종류별 ──
+function renderAcct(rows, dipZ){
+  const box = document.getElementById("acct-box"), z = rows[rows.length-1];
+  if(!z){ box.innerHTML = `<div class="note">아직 기록이 없어요.</div>`; return; }
+  const names = acctOrder(rows);
+  document.getElementById("acct-asof").textContent = PF && PF.fetched_at ? `시세 ${PF.fetched_at}` : "";
+  box.innerHTML = names.map((n, i) => {
+    const v = z.acct[n] || 0, col = ACCT_COLORS[i % ACCT_COLORS.length];
+    let extra = "";
+    if(n === DIP_NAME && dipZ){
+      const pl = dipZ.prin > 0 ? dipZ.tot / dipZ.prin - 1 : null;
+      extra = `<div class="mini">기록 ${dipZ.d}${pl != null ? ` · 원금 ${eok(dipZ.prin)} 대비 <b style="color:${pl >= 0 ? "var(--green)" : "var(--red)"};">${pct(pl)}</b>` : ""}</div>`;
+    } else if(PF){
+      const it = PF.items.filter(x => x.acct === n && x.value != null), cost = it.reduce((a,x) => a + (x.cost || 0), 0), vv = it.filter(x => x.cost).reduce((a,x) => a + x.value, 0);
+      if(cost > 0) extra = `<div class="mini">평단 입력분 ${pct(vv / cost - 1)} (원금 ${eok(cost)})</div>`;
+    }
+    return `<div class="row" style="display:block;"><div style="display:flex;justify-content:space-between;"><b>${esc(n)}</b><span><b>${eok(v)}</b> <span class="mini">${Math.round(v / z.tot * 100)}%</span></span></div>
+      <div class="bar"><i style="width:${(v / z.tot * 100).toFixed(1)}%;background:${col};"></i></div>${extra}</div>`;
+  }).join("");
+}
+function renderKind(rows){
+  const box = document.getElementById("kind-box"), z = rows[rows.length-1];
+  if(!z){ box.innerHTML = ""; return; }
+  box.innerHTML = Object.keys(KINDS).filter(k => z.kind[k] > 0).sort((a,b) => z.kind[b] - z.kind[a]).map(k => {
+    const v = z.kind[k];
+    return `<div class="row" style="display:block;"><div style="display:flex;justify-content:space-between;"><span>${KINDS[k][0]}</span><span><b>${eok(v)}</b> <span class="mini">${Math.round(v / z.tot * 100)}%</span></span></div>
+      <div class="bar"><i style="width:${(v / z.tot * 100).toFixed(1)}%;background:${KINDS[k][1]};"></i></div></div>`;
+  }).join("") + `<div class="note">DipBoost의 QLD·TQQQ·SCHD는 '미국 지수·ETF', 금 적립은 'KRX 금'에 합쳤어요.</div>`;
+}
+
+// ── 보유 종목 표 ──
+function renderHold(){
+  const box = document.getElementById("hold-box");
+  if(!PF || !PF.items.length){ box.innerHTML = `<div class="note">다른 계좌 보유자산이 아직 없어요. 아래 '보유자산 입력'에서 넣어주세요.</div>`; return; }
+  const accts = [...new Set(PF.items.map(x => x.acct))];
+  let h = "";
+  accts.forEach(a => {
+    const it = PF.items.filter(x => x.acct === a).sort((p,q) => (q.value || 0) - (p.value || 0)), sum = it.reduce((s,x) => s + (x.value || 0), 0);
+    h += `<div style="font-size:11.5px;font-weight:900;margin:10px 0 2px;display:flex;justify-content:space-between;"><span>${esc(a)}</span><span>${eok(sum)}</span></div>`;
+    h += it.map(x => {
+      const k = KINDS[x.kind] || ["","#999","",""], pl = x.cost > 0 && x.value != null ? x.value / x.cost - 1 : null;
+      const pxs = x.kind === "cash" ? "" : x.local != null && x.cur && x.cur !== "KRW" ? `${x.local.toLocaleString(undefined,{maximumFractionDigits:2})} ${x.cur}` : x.pxKrw != null ? won(x.pxKrw) : "";
+      return `<div class="row"><div style="min-width:0;"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(x.name || x.ticker || k[0])}</div>
+        <div class="mini">${k[0]}${x.ticker ? " · " + esc(x.ticker) : ""} · ${x.qty.toLocaleString(undefined,{maximumFractionDigits:8})}${k[2]}${pxs ? " · " + pxs : ""}</div></div>
+        <div style="text-align:right;flex-shrink:0;">${x.value != null ? `<b>${eok(x.value)}</b>` : `<span class="warn">시세 없음</span>`}${pl != null ? `<div class="mini" style="color:${pl >= 0 ? "var(--green)" : "var(--red)"};font-weight:800;">${pct(pl)}</div>` : ""}</div></div>`;
+    }).join("");
+  });
+  if(PF.missing && PF.missing.length) h += `<div class="warn" style="margin-top:6px;">⚠️ 시세를 못 찾은 종목: ${esc(PF.missing.join(", "))} — 티커/코드를 확인하세요.</div>`;
+  h += `<div class="note">미국 종목 평단은 달러 기준이라 수익률은 지금 환율로 환산한 값이에요.</div>`;
+  box.innerHTML = h;
+}
+
+// ── 보유자산 입력 ──
+function edFromPF(){
+  if(ST.hold && ST.hold.length) return ST.hold.map(x => ({ acct:x.acct, kind:x.kind, name:x.name, ticker:x.ticker, qty:x.qty, avg:x.avg || "" }));
+  return [
+    { acct:"업비트", kind:"coin", name:"비트코인", ticker:"BTC", qty:"", avg:"" },
+    { acct:"업비트", kind:"coin", name:"이더리움", ticker:"ETH", qty:"", avg:"" },
+    { acct:"메리츠", kind:"usetf", name:"QLD", ticker:"QLD", qty:"", avg:"" },
+    { acct:"메리츠", kind:"us", name:"", ticker:"", qty:"", avg:"" },
+    { acct:"신한", kind:"us", name:"", ticker:"", qty:"", avg:"" },
+    { acct:"신한", kind:"kr", name:"", ticker:"", qty:"", avg:"" },
+    { acct:"신한", kind:"gold", name:"KRX 금", ticker:"GOLD", qty:"", avg:"" }
+  ];
+}
+let ED_MSG = "";
+function edSet(i, f, v){ ED[i][f] = v; if(f === "kind") renderEd(); }
+function edDel(i){ ED.splice(i, 1); renderEd(); }
+function edAdd(acct){ ED.push({ acct: acct || (prompt("계좌 이름 (예: 키움)") || "").trim(), kind:"us", name:"", ticker:"", qty:"", avg:"" }); if(!ED[ED.length-1].acct) ED.pop(); renderEd(); }
+function renderEd(){
+  const box = document.getElementById("ed-box"); if(!ED) return;
+  const accts = [...new Set(ED.map(x => x.acct))];
+  let h = `<div class="mini">각 종목 두 줄: ① 종류 · 이름 · 티커/코드 ② 수량 · 평단(선택)</div>`;
+  accts.forEach(a => {
+    h += `<div style="font-size:12px;font-weight:900;margin-top:12px;display:flex;justify-content:space-between;align-items:center;">${esc(a)}<button class="btn" style="padding:3px 8px;font-size:10.5px;" data-a="${esc(a)}" onclick="edAdd(this.dataset.a)">＋ 종목</button></div>`;
+    ED.forEach((x, i) => {
+      if(x.acct !== a) return;
+      const k = KINDS[x.kind] || KINDS.us, noT = x.kind === "gold" || x.kind === "cash";
+      h += `<div class="edrow">
+        <select class="ed" onchange="edSet(${i},'kind',this.value)">${Object.entries(KINDS).map(([kk,v]) => `<option value="${kk}" ${kk === x.kind ? "selected" : ""}>${v[0]}</option>`).join("")}</select>
+        <input class="ed" placeholder="이름(선택)" value="${esc(x.name)}" onchange="edSet(${i},'name',this.value)">
+        <input class="ed" placeholder="${noT ? "(비워도 됨)" : "티커 예: " + k[3]}" value="${esc(x.ticker)}" ${noT ? "disabled" : ""} onchange="edSet(${i},'ticker',this.value.trim().toUpperCase())" style="text-transform:uppercase;">
+      </div><div class="edrow2">
+        <input class="ed" inputmode="decimal" placeholder="수량 (${k[2]})" value="${x.qty === "" ? "" : x.qty}" onchange="edSet(${i},'qty',this.value.replace(/,/g,''))">
+        <input class="ed" inputmode="decimal" placeholder="${x.kind === "cash" ? "—" : `평단(선택, ${x.kind === "us" || x.kind === "usetf" ? "달러" : "원"})`}" value="${x.avg === "" || !x.avg ? "" : x.avg}" ${x.kind === "cash" ? "disabled" : ""} onchange="edSet(${i},'avg',this.value.replace(/,/g,''))">
+        <button class="x" onclick="edDel(${i})">✕</button>
+      </div>`;
+    });
+  });
+  h += `<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
+    <button class="btn pri" onclick="edSave()">💾 저장하고 다시 계산</button>
+    <button class="btn" onclick="edAdd()">＋ 계좌 추가</button>
+  </div>${ED_MSG ? `<div style="font-size:11px;font-weight:800;margin-top:7px;color:${ED_MSG[0] === "✅" ? "var(--green)" : "var(--amber)"};">${esc(ED_MSG)}</div>` : ""}
+  <div class="note">• 티커: 미국은 AAPL·QLD처럼, 한국주식·ETF는 6자리 코드(005930), 코인은 BTC·ETH(업비트 원화 시세).<br>
+  • KRX 금은 수량에 g, 현금은 수량에 원 금액을 넣어요. 수량이 비어 있는 줄은 저장되지 않아요.<br>
+  • 저장하면 <b>이 폰 브라우저에만</b> 들어가요. 서버에는 시세 조회용 티커만 보내요.</div>
+  <div style="margin-top:10px;"><button class="btn" onclick="bkOpen()">🗂 백업 · 다른 기기로 옮기기</button></div>
+  <div id="bk-wrap" style="display:none;margin-top:8px;">
+    <textarea id="bk-area" class="ed" style="height:90px;font-size:10.5px;"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn" onclick="bkCopy()">복사</button><button class="btn" onclick="bkLoad()">붙여넣은 내용 불러오기</button></div>
+    <div id="bk-msg" class="note"></div>
+    <div class="note">브라우저 데이터를 지우거나 폰을 바꾸면 사라져요. 가끔 '복사'해서 보관하고, 새 기기에선 붙여넣고 '불러오기'.</div>
+  </div>`;
+  box.innerHTML = h;
+}
+async function edSave(){
+  const list = ED.filter(x => x.acct && +x.qty > 0).map(x => ({ acct:x.acct, kind:x.kind, name:x.name || "", ticker:(x.kind === "gold" ? "GOLD" : x.kind === "cash" ? "KRW" : x.ticker || ""), qty:+x.qty, avg:+x.avg || 0 }));
+  const bad = list.filter(x => !["gold","cash"].includes(x.kind) && !x.ticker);
+  if(bad.length){ ED_MSG = "⚠️ 티커/코드가 빈 줄이 있어요: " + bad.map(x => x.acct + " " + (x.name || KINDS[x.kind][0])).join(", "); renderEd(); return; }
+  ST.hold = list; save();
+  ED_MSG = `✅ ${list.length}개 이 폰에 저장했어요. 시세 다시 계산 중…`; renderEd();
+  ED = null; await loadAll(true);
+  ED_MSG = PF.missing.length ? `⚠️ 저장은 됐지만 시세를 못 찾은 종목이 있어 오늘 기록은 보류: ${PF.missing.join(", ")}` : `✅ ${list.length}개 저장 · 오늘 값 기록 완료`; renderEd();
+}
+// ── 백업: 이 브라우저에만 있는 보유자산·기록을 텍스트로 ──
+function bkOpen(){ document.getElementById("bk-area").value = JSON.stringify({ v:1, hold: ST.hold || [], hist: ST.hist || [] }); document.getElementById("bk-wrap").style.display = "block"; }
+async function bkCopy(){ const a = document.getElementById("bk-area"); a.select(); try { await navigator.clipboard.writeText(a.value); BK_MSG = "✅ 복사했어요 — 메모앱이나 카톡 나에게 보내기에 붙여넣어 보관하세요."; } catch(e){ document.execCommand("copy"); BK_MSG = "✅ 복사했어요."; } bkMsg(); }
+function bkLoad(){
+  try {
+    const o = JSON.parse(document.getElementById("bk-area").value.trim());
+    if(!o || !Array.isArray(o.hold) || !Array.isArray(o.hist)) throw 0;
+    if(!confirm(`보유자산 ${o.hold.length}개 · 기록 ${o.hist.length}일로 덮어쓸까요? (기록은 날짜별로 합쳐요)`)) return;
+    const m = {}; (ST.hist || []).forEach(x => m[x.d] = x); o.hist.forEach(x => { if(x && x.d) m[x.d] = x; });
+    ST.hold = o.hold; ST.hist = Object.values(m).sort((a,b) => a.d < b.d ? -1 : 1); save();
+    ED = null; BK_MSG = "✅ 불러왔어요."; bkMsg(); loadAll(true);
+  } catch(e){ BK_MSG = "⚠️ 백업 텍스트 형식이 아니에요."; bkMsg(); }
+}
+let BK_MSG = "";
+function bkMsg(){ const el = document.getElementById("bk-msg"); if(el) el.textContent = BK_MSG; }
+</script>
+</body>
+</html>

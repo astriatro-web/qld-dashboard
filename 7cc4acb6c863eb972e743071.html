@@ -227,7 +227,7 @@ function renderAll(){
   if(PF && PF.fx) subs.push(`환율 ${Math.round(PF.fx).toLocaleString()}원`);
   document.getElementById("h-sub").innerHTML = (ERR ? `<span style="color:#fde68a;">⚠️ ${esc(ERR)}</span><br>` : "") + (subs.join(" · ") || "기록이 아직 없어요 — 아래에서 보유자산을 입력하세요");
   renderChart(rows); renderAcct(rows, dipZ); renderKind(rows); renderHold(); renderEd();
-  document.getElementById("foot").innerHTML = `DipBoost 부분은 개인 대시보드의 매일 기록(시트 '자산기록')을, 다른 계좌는 이 폰에 저장한 수량 × 시세예요.<br>다른 계좌 기록은 이 폰에서 페이지를 연 날 하루 1점씩 쌓여요(서버엔 저장 안 함).<br><a href="${DIP_PAGE}" style="color:var(--blue);font-weight:800;">→ DipBoost 대시보드</a>`;
+  document.getElementById("foot").innerHTML = `DipBoost 부분은 개인 대시보드의 매일 기록(시트 '자산기록')을, 다른 계좌는 이 폰에 저장한 수량 × 시세예요.<br>다른 계좌 기록은 이 폰에서 페이지를 연 날 하루 1점씩 쌓여요(서버엔 저장 안 함).`;
 }
 
 // ── 그래프 ──

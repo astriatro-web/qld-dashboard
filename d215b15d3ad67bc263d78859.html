@@ -1496,7 +1496,7 @@ function getRULES() {
       items:[
         ["한 줄 요약","웅덩이는 대부분 짧게 끝나지만, 가끔 몇 달~몇 년 간다. 그래서 TQQQ는 ① 1~58일 상한 없이 1배 → ② 58일째 선택 → ③ 120일째 선택. QLD 매일 매수는 어떤 경우에도 멈추지 않는다(멈추면 오히려 손해, 아래 참조)."],
         ["① 1~58일: 마음껏","58일 = 1986~2026 큰·중간 웅덩이 평균 길이(57.8거래일). 이 안에서 끝나는 웅덩이가 대부분이라 TQQQ를 QLD와 1:1, 상한 없이 담는다. 첫 웅덩이에서 비중이 40%대로 올라가도 괜찮다."],
-        ["② 58일째: 그날 직접 선택","대시보드가 58일째에 물어보고, 고르기 전까지 TQQQ는 보류(그 몫은 예비금 현금) — 날짜 통계만으로는 1번형(회복)·2번형(녹음)이 안 갈리므로, 그 시점의 경제 상황(금리·실적·신용·밸류에이션·정책)을 종합해 Claude와 상의 후 결정. [계속] TQQQ 비중이 전체의 20% 아래면 사고, 넘으면 쉰다 — 매일 사는 QLD·금·SCHD가 비중을 희석하거나 TQQQ가 더 빠지면 다시 켜져 '쌀수록 더 사는' 브레이크. [중단] 이번 웅덩이에서는 TQQQ 끝, 그 몫은 예비금 현금으로 쌓아 다음 웅덩이 실탄. 데이터: 58일을 넘긴 웅덩이 20개 중 1년 넘게 간 건 5%뿐, 이후 산 TQQQ는 웅덩이 끝+1년 중앙 +47%(손실 20%) → 대부분 '보통 웅덩이'라 계속이 유리."],
+        ["② 58일째: 그날 직접 선택","대시보드가 58일째에 물어보고, 고르기 전까지 TQQQ는 보류(그 몫은 예비금 현금) — 날짜 통계만으로는 1번형(회복)·2번형(녹음)이 안 갈리므로, 그 시점의 경제 상황(금리·실적·신용·밸류에이션·정책)을 종합해 Claude와 상의 후 결정. [계속 1배] 120일까지 상한 없이 그대로 1:1 — 계좌가 웅덩이에서 시작해 TQQQ 비중이 구조적으로 높을 때 등(백테스트상 상한 20%와 20년 결과 차이 없음: 중앙 7.38배 동일, 최악 −69%→−70%). [계속] TQQQ 비중이 전체의 20% 아래면 사고, 넘으면 쉰다 — 매일 사는 QLD·금·SCHD가 비중을 희석하거나 TQQQ가 더 빠지면 다시 켜져 '쌀수록 더 사는' 브레이크. [중단] 이번 웅덩이에서는 TQQQ 끝, 그 몫은 예비금 현금으로 쌓아 다음 웅덩이 실탄. 데이터: 58일을 넘긴 웅덩이 20개 중 1년 넘게 간 건 5%뿐, 이후 산 TQQQ는 웅덩이 끝+1년 중앙 +47%(손실 20%) → 대부분 '보통 웅덩이'라 계속이 유리."],
         ["③ 120일째: 그날 직접 선택","58일째 [계속]을 골랐다면 120일째에 다시 물어본다(보류 방식 동일). 120일(약 6개월)을 넘긴 웅덩이는 40년간 4번뿐이고 정확히 반반: 2000~01(311일·−75%)·2002(199일·−57%)는 회복 못 한 '녹는 하락', 2008~09(151일·−66%)·2022(147일·−39%)는 바닥에서 산 TQQQ가 최고 수익. 날짜만으로는 구분 불가(200일 넘어야 확실해지는데 그땐 늦음). 그래서 여기서 3배는 손을 떼는 게 '싼 보험'."],
         ["백테스트 (1986~2026, 10년 적립+10년 보유, 세후)","58일→20% 계속: 중앙 6.69배 · 58일→20%, 120일→중단: 6.60배(하위10% 3.51→3.55, 최악 2.83→2.87) · 58일→바로 중단: 6.22배 · 처음부터 상한 20%: 6.65배 · 상한 없음: 6.66배. 계좌 최악 낙폭은 규칙과 무관하게 −73~−75%(낙폭은 QLD가 결정). 2000-03 시작 7.72 / 7.53 / 6.98배, 2007-10 시작 28.55 / 27.60 / 25.94배."],
         ["웅덩이 내내 1배 vs 멈추기 (기대수익·하락)","같은 조건(10년 적립+10년, 세후, 1986~2026 20년 구간 81개 / 가상 400경로)에서 ▸ 웅덩이가 1년 넘어도 내내 1배(상한·중단 없음): 중앙 6.66배 · 하위10% 3.51 · 최악 2.83배 · 원금 대비 최악 −75% · 가상 중앙 12.16배 / 닷컴 2000-03 시작 7.65배(−74%) · 금융위기 2007-10 시작 30.63배(−61%). ▸ 58일 계속 + 120일 중단: 6.60 · 3.55 · 2.87 · −74% · 가상 11.34 / 7.53배(−74%) · 27.60배(−60%). ▸ 58일째 중단: 6.22 · 3.58 · 2.91 · −73% · 가상 11.21 / 6.98배(−74%) · 25.94배(−60%). ▸ 58일째 중단 + 그 돈을 끝까지 현금: 5.63 · 3.34 · 2.74 · −59% · 가상 10.40(가상 최악 0.10→0.21배). 해석: 내내 1배가 기대수익 최고(기본값 대비 +1%, 바로 중단 대비 +7%)지만 하락 방어는 사실상 같음(−75% vs −73~−74%) — 차이를 만드는 건 TQQQ 규칙이 아니라 계좌 전체 레버리지. 1년 넘는 웅덩이의 늦은 TQQQ는 2008~09처럼 최고 수익이 되기도, 2000~01처럼 −81%가 되기도 한다(200일 이후 매수분, 웅덩이 끝+1년)."],
@@ -3006,7 +3006,7 @@ function dipAge(){
 }
 function dipDecide(which, val){
   const C = tqCapState(); if(!C.dipKey) { alert("웅덩이 시작일을 찾지 못했어요. 설정의 '웅덩이 시작일'을 넣어주세요."); return; }
-  const lab = val === "stop" ? "이번 웅덩이 TQQQ 중단" : (which === "d58" ? "상한 20%로 계속" : "상한으로 계속");
+  const lab = val === "stop" ? "이번 웅덩이 TQQQ 중단" : val === "free" ? "120일까지 상한 없이 1배" : (which === "d58" ? `상한 ${d2num(S.tqCapPct) || 20}%로 계속` : "상한으로 계속");
   if(!confirm(`${which === "d58" ? "58일째" : "120일째"} 선택: '${lab}'\n이번 웅덩이(시작 ${C.dipKey})에만 적용됩니다. 확정할까요?`)) return;
   S.dipDec = S.dipDec || {}; S.dipDec[C.dipKey] = Object.assign({}, S.dipDec[C.dipKey] || {}, { [which]: val, [which + "At"]: goldToday() });
   localStorage.setItem("qld_s11", JSON.stringify(S)); renderPf(); if(typeof MD !== "undefined" && MD) renderDaily(MD);
@@ -3033,13 +3033,14 @@ function tqCapState(){
     if(age <= DIP_FREE_DAYS) stage = "free";
     else if(!m58) stage = "ask58";
     else if(m58 === "stop") stage = "stop58";
+    else if(m58 === "free" && age <= DIP_STOP_DAYS) stage = "free120";
     else if(age <= DIP_STOP_DAYS) stage = "cap";
     else if(!m120) stage = "ask120";
     else stage = m120 === "stop" ? "stop120" : "cap";
   }
-  const grace = stage === "free", askNow = stage === "ask58" || stage === "ask120";
+  const grace = stage === "free" || stage === "free120", askNow = stage === "ask58" || stage === "ask120";
   const stopNow = stage === "stop58" || stage === "stop120" || askNow;
-  const graceEnd = grace ? DIP_FREE_DAYS - age : null;
+  const graceEnd = stage === "free" ? DIP_FREE_DAYS - age : stage === "free120" ? DIP_STOP_DAYS - age : null;
   if(!P) return { on, cap, known:false, share:0, tqV:0, tot:cash, cash, P:null, grace, graceEnd, stage, stopNow, askNow, dipKey, age, m58, m120 };
   const tq = P.A.find(a => a.k === "tq"), tqV = tq ? tq.v : 0, tot = P.V + cash;
   const known = !!(tq && tq.sh > 0 && tq.uPx > 0) || (tq && tq.sh === 0 && tot > 0);
@@ -3309,16 +3310,18 @@ function renderPf(){
         <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:4px;">${C.stage === "ask58"
           ? "평균 웅덩이 길이를 넘었어요. 과거 58일을 넘긴 웅덩이 20개 중 1년 넘게 간 건 5%뿐(이후 산 TQQQ 1년 뒤 중앙 +47%)."
           : "120일 넘은 웅덩이는 40년간 4번, 정확히 반반(2000·2002 녹음 / 2008·2022 최고 수익)."} 날짜만으론 갈리지 않으니 지금 경제 상황(금리·실적·신용·밸류에이션)을 Claude와 함께 점검하고 고르세요. 이미 산 TQQQ는 어느 쪽이든 팔지 않아요.</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+        <div style="display:grid;grid-template-columns:${C.stage === "ask58" ? "1fr 1fr 1fr" : "1fr 1fr"};gap:6px;margin-top:8px;">
+          ${C.stage === "ask58" ? `<button type="button" onclick="dipDecide('d58','free')" style="border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.3;">계속 1배<br><span style="font-size:10px;font-weight:700;">120일까지 상한 없음</span></button>` : ""}
           <button type="button" onclick="dipDecide('${C.stage === "ask58" ? "d58" : "d120"}','cap')" style="border:1.5px solid var(--purple);background:var(--purple-lt);color:var(--purple);border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">계속 (상한 ${capPct}%)</button>
           <button type="button" onclick="dipDecide('${C.stage === "ask58" ? "d58" : "d120"}','stop')" style="border:1.5px solid #c2410c;background:#fff;color:#c2410c;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">이번 웅덩이 중단</button>
         </div></div>` : ""}
-      ${(C.m58 || C.m120) && C.dipKey ? `<div style="font-size:10px;color:var(--text3);margin-top:5px;">이번 웅덩이(${C.dipKey}~) 선택: 58일째 ${C.m58 === "stop" ? "중단" : C.m58 ? "계속" : "—"} · 120일째 ${C.m120 === "stop" ? "중단" : C.m120 ? "계속" : "—"} · <a href="javascript:dipDecReset()" style="color:var(--text3);">다시 고르기</a></div>` : ""}
+      ${(C.m58 || C.m120) && C.dipKey ? `<div style="font-size:10px;color:var(--text3);margin-top:5px;">이번 웅덩이(${C.dipKey}~) 선택: 58일째 ${C.m58 === "stop" ? "중단" : C.m58 === "free" ? "계속 1배(상한 없음)" : C.m58 ? "계속(상한)" : "—"} · 120일째 ${C.m120 === "stop" ? "중단" : C.m120 ? "계속" : "—"} · <a href="javascript:dipDecReset()" style="color:var(--text3);">다시 고르기</a></div>` : ""}
       <div style="font-size:11px;margin-top:6px;line-height:1.6;color:${over ? "#b91c1c" : "var(--text2)"};font-weight:${over ? 800 : 500};">${
         !C.on ? "상한 꺼짐 — 웅덩이마다 TQQQ를 삽니다." :
         C.askNow ? `🧭 ${C.stage === "ask58" ? "58일째" : "120일째"} 선택 대기 — 아래에서 고르기 전까지 TQQQ 보류(그 몫은 예비금 현금).` :
         C.stopNow ? `⏸ 이번 웅덩이 TQQQ 중단 (웅덩이 ${C.age}거래일째 · ${C.stage === "stop58" ? "58일째" : "120일째"} 선택) — QLD가 120선 위로 마감하면 해제되고, 다음 웅덩이는 다시 1배부터. 그동안 TQQQ 몫은 예비금 현금으로 쌓입니다.` :
         !C.known ? "TQQQ 시세를 불러오는 중이거나 보유 수량이 없습니다." :
+        C.stage === "free120" ? `🌊 웅덩이 ${C.age}거래일째 — 58일째에 '상한 없이 1배'를 골랐어요. <b>${C.graceEnd}거래일 뒤 120일째에 다시 선택</b>(계속 / 이번 웅덩이 중단)${C.graceEnd <= 5 ? " — ⏰ 곧이에요, 미리 Claude와 상의해 두세요" : ""}.` :
         C.grace ? `🌊 웅덩이 ${C.age}거래일째 — 평균 웅덩이(${DIP_FREE_DAYS}일)까지는 상한 없이 1배. <b>${C.graceEnd}거래일 뒤 58일째에 직접 선택</b>(계속 / 이번 웅덩이 중단)${C.graceEnd <= 5 ? " — ⏰ 곧이에요, 미리 Claude와 상의해 두세요" : ""}.` :
         over ? `⛔ 상한 도달${(()=>{const a=dipAge(); return a && MD && MD.qld < MD.ma120 ? ` (웅덩이 ${a.days}일째 · ${DIP_FREE_DAYS}일 지남)` : "";})()} — 웅덩이가 와도 TQQQ는 쉬고, 그 돈은 예비금 현금으로 둡니다. ${capPct}% 아래로 내려가면 자동으로 다시 켜집니다.` :
         `✅ 상한 아래 — 웅덩이 날 TQQQ 매수 켜짐 (상한까지 약 ${eokFmt(Math.max(0, C.cap * tot - C.tqV))} 여유)`}</div>
